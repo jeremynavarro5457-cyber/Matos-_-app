@@ -8,12 +8,19 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 
 ---
 
-## 1. Les écrans
+## 1. Les écrans (10 au total, avec l'inscription)
 
 ### 1. Connexion `/login` 🌐
-- **On voit** : un formulaire e-mail et mot de passe, le nom MATOS.
+- **On voit** : un formulaire e-mail et mot de passe, le nom MATOS, un lien « Créer un compte ».
 - **On peut** : se connecter. Un message d'erreur clair apparaît si les identifiants sont faux.
 - **Règle** : un visiteur qui ouvre une autre page est redirigé ici. Un utilisateur déjà connecté est renvoyé au tableau de bord.
+
+### 1 bis. Inscription `/inscription` 🌐
+- **On voit** : un formulaire prénom, nom, e-mail, mot de passe (avec confirmation), un lien « J'ai déjà un compte ».
+- **On peut** : créer son compte.
+- **Validation** : prénom et nom obligatoires, e-mail valide, mot de passe d'au moins 8 caractères, les deux mots de passe identiques.
+- **Règle de sécurité** : tout nouveau compte reçoit le rôle **membre**. Le rôle n'est jamais choisi par l'utilisateur ; seul un admin existant peut promouvoir quelqu'un.
+- **Résultat** : le profil est créé automatiquement par le déclencheur `handle_new_user`. Selon la configuration Supabase, l'utilisateur confirme son e-mail puis arrive sur le tableau de bord.
 
 ### 2. Tableau de bord `/` 👤 🛠️
 - **On voit (membre)** : ses prêts en cours, le prochain retour à faire, un raccourci vers le catalogue.
@@ -62,6 +69,14 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 
 ## 2. Les parcours
 
+### Parcours 0 : s'inscrire 🌐
+1. J'ouvre MATOS : je suis redirigé vers `/login`.
+2. Je clique sur « Créer un compte ».
+3. Je remplis prénom, nom, e-mail, mot de passe, et j'envoie.
+4. Mon compte et mon profil (rôle membre) sont créés ; j'arrive sur le tableau de bord.
+
+*Cas d'erreur : e-mail déjà utilisé, mot de passe trop court ou différent de la confirmation : un message clair s'affiche.*
+
 ### Parcours A : emprunter une caméra 👤
 1. Je me connecte (`/login`) et j'arrive sur le tableau de bord.
 2. J'ouvre le **catalogue** et je filtre sur « Audio-vidéo » et « Disponible ».
@@ -100,6 +115,8 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 
 ## 3. Navigation
 
+Visiteur : uniquement `/login` et `/inscription`.
+
 | Élément | Membre | Admin |
 |---|:-:|:-:|
 | Tableau de bord | oui | oui |
@@ -113,4 +130,4 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 
 ## 4. À valider
 - Manque-t-il un écran ou une action ?
-- Les 5 parcours couvrent-ils ce que tu veux montrer au prof ?
+- Les 6 parcours couvrent-ils ce que tu veux montrer au prof ?

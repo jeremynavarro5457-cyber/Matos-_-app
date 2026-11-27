@@ -21,6 +21,7 @@
 
 | Action | Visiteur | Membre | Responsable |
 |---|:-:|:-:|:-:|
+| S'inscrire (compte toujours créé en rôle membre) | oui | non | non |
 | Se connecter, se déconnecter | oui | oui | oui |
 | Voir le catalogue et la fiche d'un équipement | non | oui | oui |
 | Voir les catégories | non | oui | oui |
@@ -58,6 +59,7 @@
 - **Usurpation** : un membre ne doit pas pouvoir créer un prêt avec l'`emprunteur_id` d'un autre.
 - **Changement de statut** : un membre ne doit pas pouvoir passer son propre prêt de « demande » à « accepté » ou « sorti ».
 - **Matériel en réparation** : une demande sur un équipement `en_reparation` doit être refusée.
+- **Inscription** : le rôle ne doit jamais venir du formulaire. Un visiteur qui envoie `role: admin` dans les métadonnées de l'inscription doit tout de même obtenir `user` (le déclencheur `handle_new_user` l'ignore, le rôle par défaut est `user`).
 - **Fichiers** : un membre ne doit pas pouvoir écrire dans le dossier d'avatar d'un autre, ni dans le bucket des photos d'équipements.
 - **API sans connexion** : un appel avec la seule clé publique et sans session doit être refusé.
 
@@ -78,3 +80,4 @@
 | Modifier un équipement en tant que membre | | | |
 | Envoyer un fichier dans le dossier d'un autre | | | |
 | Appeler l'API sans être connecté | | | |
+| S'inscrire en envoyant `role: admin` dans les métadonnées | | | |
