@@ -1,0 +1,521 @@
+<title>MATOS Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Prototype cliquable de MATOS. Design : docs/design-system.md (bleu nuit, ludique mais pro).
+   Données : celles de la base de démonstration. Tout est en mémoire, rien n'est enregistré. */
+:root{
+  color-scheme:dark;
+  --bg:#12172F; --panel:#1A2040; --card:#232A52; --card2:#2B3361; --line:#38427C; --line-strong:#6E7BC0;
+  --ink:#F2F4FF; --muted:#A5ADD8;
+  --blue:#4B7BFF; --blue-d:#3560E6; --violet-d:#6339E6; --coral-d:#D92B45; --green:#3DDC97;
+  --head:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-block:14px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.proto{max-width:1240px;margin:0 auto 12px;font-size:.82rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.proto b{color:var(--ink)}
+.proto .tag{background:var(--card2);border-radius:999px;padding:3px 10px;font-weight:800;color:var(--ink)}
+
+/* Logo relief */
+.logo{font-family:var(--head);font-weight:700;font-size:2.15rem;letter-spacing:.03em;line-height:1;color:#B9CCFF;
+  text-shadow:-1px -1px 0 #EAF0FF,1px 1px 0 #6E8EF5,2px 2px 0 #6384F0,3px 3px 0 #587AEA,4px 4px 0 #4D70E3,5px 5px 0 #4366DB,6px 6px 0 #3A5CD2,8px 12px 14px rgba(5,8,25,.55)}
+
+/* Coque */
+.app{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--panel);border-radius:28px;padding:20px;min-width:0}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:6px}
+.side .logo{margin:2px 0 20px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a{display:flex;gap:12px;align-items:center;color:var(--muted);font-weight:700;border-radius:18px;padding:10px 14px;text-decoration:none;cursor:pointer}
+.nav a .dot{width:26px;height:26px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-size:.78rem;color:var(--ink);flex:none}
+.nav a:hover{background:var(--card)}
+.nav a[aria-current="page"]{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+.nav a[aria-current="page"] .dot{background:var(--blue-d)}
+.me{margin-top:16px;background:var(--card);border-radius:20px;padding:12px;display:flex;gap:10px;align-items:center}
+.me small{display:block;color:var(--muted);font-size:.78rem}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:600;color:#0E1330;background:var(--c,#8FB0FF);flex:none}
+.av.lg{width:84px;height:84px;font-size:1.9rem}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head h1{font-family:var(--head);font-weight:600;font-size:1.7rem}
+.head p{color:var(--muted)}
+.crumb{color:var(--muted);font-weight:700;text-decoration:none;font-size:.9rem;cursor:pointer}
+.crumb:hover{color:var(--ink)}
+h2.sec{font-family:var(--head);font-weight:600;font-size:1.25rem}
+
+/* Boutons */
+.btn{font-weight:800;background:transparent;border:2px solid var(--blue);border-radius:999px;padding:8px 18px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover:not(:disabled){background:var(--blue-d);box-shadow:0 5px 0 #20409B;transform:translateY(-2px)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.btn:disabled{border-color:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.solid{background:var(--blue);color:#0E1330}
+.btn.danger{border-color:#FF7B8E;color:#FF9AA9}
+.btn.danger:hover:not(:disabled){background:var(--coral-d);color:#fff;box-shadow:0 5px 0 #7E0F25}
+.btn.ok{border-color:var(--green);color:var(--green)}
+.btn.ok:hover:not(:disabled){background:#1F8F63;color:#fff;box-shadow:0 5px 0 #14583D}
+.btn.sm{padding:5px 14px;font-size:.88rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Tuiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tile{border-radius:30px;padding:18px;min-height:178px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;box-shadow:0 18px 30px -14px rgba(0,0,0,.55);color:#fff;background:var(--bgt);text-decoration:none;cursor:pointer}
+.tile.b{--bgt:linear-gradient(160deg,#5A88FF 0%,var(--blue-d) 60%);--x1:#2347C2;--x2:#1B3AA3}
+.tile.v{--bgt:linear-gradient(160deg,#8D63FF 0%,var(--violet-d) 60%);--x1:#4A26B8;--x2:#3A1C98}
+.tile.c{--bgt:linear-gradient(160deg,#F5506A 0%,var(--coral-d) 62%);--x1:#9E1730;--x2:#7E0F25}
+.big{position:absolute;top:4px;left:16px;font-family:var(--head);font-weight:700;font-size:5.6rem;line-height:1;color:rgba(255,255,255,.96);transform:rotate(-6deg);transform-origin:left bottom;
+  text-shadow:1px 1px 0 var(--x1),2px 2px 0 var(--x1),3px 3px 0 var(--x1),4px 4px 0 var(--x1),5px 5px 0 var(--x2),6px 6px 0 var(--x2),7px 7px 0 var(--x2),8px 8px 0 var(--x2),12px 18px 22px rgba(0,0,0,.35)}
+.tile h3{font-size:1.02rem;font-weight:800}.tile p{font-size:.85rem;max-width:24ch}
+
+/* Statuts */
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem;border:2px solid var(--sc);color:var(--sc);border-radius:999px;padding:4px 12px;width:max-content;max-width:100%}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--sc);flex:none}
+.s-dispo,.s-neuf{--sc:#3DDC97}.s-pret,.s-use{--sc:#FFB36B}.s-rep,.s-rendu{--sc:#9AA4D6}.s-ret,.s-ref{--sc:#FF7B8E}.s-acc,.s-bon{--sc:#86A8FF}.s-dem{--sc:#B49AFF}
+
+/* Listes et cartes */
+.list{display:flex;flex-direction:column;gap:12px}
+.row{background:var(--card);border-radius:26px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;gap:14px;align-items:center;box-shadow:0 10px 20px -14px rgba(0,0,0,.6)}
+.row.late{box-shadow:inset 0 0 0 2px #FF7B8E}
+.th{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:1.15rem;color:#0E1330;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);flex:none}
+.row h4{font-size:1rem;font-weight:800}
+.sub{color:var(--muted);font-size:.84rem}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 10px 20px -14px rgba(0,0,0,.6);min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.empty{padding:26px;text-align:center;color:var(--muted);background:var(--card);border-radius:26px}
+.dot-c{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+
+/* Filtres */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search,.field input,.field select,.field textarea{background:var(--card);border:2px solid var(--line-strong);border-radius:999px;padding:9px 16px;min-width:0;color:var(--ink)}
+.search{flex:1 1 220px}
+.filters select{background:var(--card);border:2px solid var(--line-strong);border-radius:999px;padding:9px 14px}
+.pill{font-weight:800;font-size:.86rem;background:transparent;border:2px solid var(--pc,#8A6BFF);border-radius:16px;padding:7px 15px;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--pc,#8A6BFF);color:#0E1330}
+.pill:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--pc,#8A6BFF) 25%,transparent)}
+
+/* Formulaires */
+.form{display:flex;flex-direction:column;gap:14px;max-width:520px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:800;font-size:.88rem}
+.field textarea{border-radius:20px;min-height:84px;resize:vertical}
+.field input[readonly]{opacity:.7}
+.err{color:#FF9AA9;font-weight:700;font-size:.86rem;min-height:1.2em}
+.hint{color:var(--muted);font-size:.82rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Auth */
+.auth{max-width:440px;margin:6vh auto 0;display:flex;flex-direction:column;gap:18px}
+.auth .logo{font-size:3rem;text-align:center}
+.demo{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px}
+
+/* Fiche */
+.fiche{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.photo{height:200px;border-radius:24px;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:4rem;color:#0E1330;background:var(--c);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.note{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.note:last-child{border-bottom:0}
+.note b{font-weight:800}.note time{color:var(--muted);font-size:.78rem;margin-left:6px}
+.note p{color:var(--muted);font-size:.9rem;margin-top:2px}
+
+/* Modale et toast */
+.modal-bg{position:fixed;inset:0;background:rgba(5,8,25,.7);display:grid;place-items:center;padding:16px;z-index:30}
+.modal{background:var(--panel);border-radius:28px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.modal h3{font-family:var(--head);font-weight:600;font-size:1.3rem;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card2);border:2px solid var(--green);border-radius:999px;padding:10px 20px;font-weight:800;z-index:40;box-shadow:0 14px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast.bad{border-color:#FF7B8E}
+
+@media (max-width:1000px){.fiche{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}.side{position:static}
+  .nav{flex-direction:row;flex-wrap:wrap}.me{display:none}
+  .tiles{grid-template-columns:1fr}.tile{min-height:200px}.big{font-size:4.6rem}
+  .row{grid-template-columns:auto minmax(0,1fr);gap:10px 14px}.row>:nth-child(n+3){grid-column:2}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.pill,.tile{transition:transform .12s,box-shadow .12s,background .12s}.tile:hover{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.btn:hover:not(:disabled),.tile:hover{transform:none}}
+</style>
+
+<div class="proto" id="proto"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+/* ====================== DONNÉES DE DÉMO (reprises de la base) ====================== */
+function iso(n){var d=new Date();d.setDate(d.getDate()+n);var m=d.getMonth()+1,j=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(j<10?'0':'')+j}
+var TODAY=iso(0);
+var USERS=[
+ {id:'u1',prenom:'Jeremy',nom:'Responsable',email:'admin@matos.test',role:'admin',c:'#8FB0FF',pw:'Matos2026!'},
+ {id:'u2',prenom:'Amine',nom:'Benali',email:'amine@matos.test',role:'user',c:'#7DE3B5',pw:'Matos2026!'},
+ {id:'u3',prenom:'Sara',nom:'Dupont',email:'sara@matos.test',role:'user',c:'#B49AFF',pw:'Matos2026!'},
+ {id:'u4',prenom:'Lina',nom:'Martin',email:'lina@matos.test',role:'user',c:'#FFC27A',pw:'Matos2026!'}
+];
+var CATS=[
+ {id:'c1',nom:'Audio-vidéo',couleur:'#7FA2FF',description:'Caméras, micros et matériel de tournage'},
+ {id:'c2',nom:'Photo',couleur:'#C0A6FF',description:'Appareils photo, objectifs et accessoires'},
+ {id:'c3',nom:'Informatique',couleur:'#7ADCEB',description:'Ordinateurs, tablettes et projecteurs'},
+ {id:'c4',nom:'Outils',couleur:'#FFC27A',description:'Outillage et bricolage'},
+ {id:'c5',nom:'Événementiel',couleur:'#FF9DB8',description:'Sono, mobilier et matériel pour événements'},
+ {id:'c6',nom:'Sport',couleur:'#8EE6A8',description:'Matériel de sport et de plein air'}
+];
+var EQ=[
+ {id:'e1',nom:'Caméra Sony FX3',desc:'Caméra cinéma plein format, 2 batteries et chargeur.',etat:'bon',cat:'c1'},
+ {id:'e2',nom:'Micro cravate Rode',desc:'Micro cravate sans fil avec récepteur.',etat:'neuf',cat:'c1'},
+ {id:'e3',nom:'Console de mixage Yamaha',desc:'Table de mixage 12 voies pour concerts et conférences.',etat:'bon',cat:'c1'},
+ {id:'e4',nom:'Canon EOS R6',desc:'Appareil photo hybride, carte SD 64 Go incluse.',etat:'neuf',cat:'c2'},
+ {id:'e5',nom:'Objectif 50 mm f/1.8',desc:'Objectif fixe lumineux, monture RF.',etat:'bon',cat:'c2'},
+ {id:'e6',nom:'Trépied Manfrotto',desc:'Trépied aluminium avec rotule 3 axes.',etat:'bon',cat:'c2'},
+ {id:'e7',nom:'Portable Dell XPS 15',desc:'Ordinateur portable pour montage vidéo.',etat:'use',cat:'c3'},
+ {id:'e8',nom:'Tablette graphique Wacom',desc:'Tablette Intuos pour dessin et retouche.',etat:'bon',cat:'c3'},
+ {id:'e9',nom:'Vidéoprojecteur Epson',desc:'Full HD, 3 600 lumens, câble HDMI fourni.',etat:'bon',cat:'c3'},
+ {id:'e10',nom:'Casque VR Quest 3',desc:'Casque de réalité virtuelle avec 2 manettes.',etat:'neuf',cat:'c3'},
+ {id:'e11',nom:'Perceuse Bosch',desc:"Perceuse-visseuse sans fil avec coffret d'embouts.",etat:'use',cat:'c4'},
+ {id:'e12',nom:'Enceinte JBL PartyBox',desc:'Enceinte puissante avec éclairage, autonomie 12 h.',etat:'bon',cat:'c5'},
+ {id:'e13',nom:'Table pliante (lot de 4)',desc:'Tables de 180 cm pour stands et soirées.',etat:'bon',cat:'c5'},
+ {id:'e14',nom:'Kit ballons de foot',desc:'6 ballons taille 5 et un sac de transport.',etat:'use',cat:'c6'},
+ {id:'e15',nom:'Tente 4 places',desc:'Tente de camping, un arceau est cassé.',etat:'en_reparation',cat:'c6'}
+];
+var PRETS=[
+ {id:'p1',eq:'e1',u:'u2',s:iso(-30),r:iso(-23),rr:iso(-24),st:'rendu'},
+ {id:'p2',eq:'e10',u:'u3',s:iso(-20),r:iso(-15),rr:iso(-15),st:'rendu'},
+ {id:'p3',eq:'e4',u:'u4',s:iso(-3),r:iso(4),rr:null,st:'sorti'},
+ {id:'p4',eq:'e6',u:'u3',s:iso(-1),r:iso(6),rr:null,st:'sorti'},
+ {id:'p5',eq:'e7',u:'u2',s:iso(-12),r:iso(-5),rr:null,st:'sorti'},
+ {id:'p6',eq:'e9',u:'u3',s:iso(1),r:iso(3),rr:null,st:'accepte'},
+ {id:'p7',eq:'e12',u:'u2',s:iso(10),r:iso(12),rr:null,st:'demande'},
+ {id:'p8',eq:'e2',u:'u4',s:iso(2),r:iso(3),rr:null,st:'demande'},
+ {id:'p9',eq:'e1',u:'u3',s:iso(5),r:iso(8),rr:null,st:'demande'},
+ {id:'p10',eq:'e11',u:'u4',s:iso(2),r:iso(4),rr:null,st:'refuse'}
+];
+var NOTES=[
+ {id:'n1',t:'Très bonne image en basse lumière, pensez à recharger les batteries avant.',eq:'e1',u:'u2',d:iso(-24)},
+ {id:'n2',t:'La carte SD est dans la pochette latérale du sac.',eq:'e4',u:'u4',d:iso(-2)},
+ {id:'n3',t:'Le ventilateur est bruyant et la batterie tient 2 h maximum.',eq:'e7',u:'u2',d:iso(-9)},
+ {id:'n4',t:'Arceau cassé, à remplacer avant tout nouveau prêt.',eq:'e15',u:'u1',d:iso(-6)},
+ {id:'n5',t:'Parfait pour le tournoi, les ballons sont un peu dégonflés.',eq:'e14',u:'u3',d:iso(-15)},
+ {id:'n6',t:'Nettoyer les lentilles avant de le ranger.',eq:'e10',u:'u3',d:iso(-15)}
+];
+var ETAT={neuf:'Neuf',bon:'Bon état',use:'Usé',en_reparation:'En réparation'};
+var ETAT_CLS={neuf:'s-neuf',bon:'s-bon',use:'s-use',en_reparation:'s-rep'};
+
+/* ====================== OUTILS ====================== */
+var S={user:null,flt:{q:'',cat:'',etat:'',dispo:false},pf:'tout',gf:'tout',editNote:null,seq:100};
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function by(a,id){return a.filter(function(x){return x.id===id})[0]}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
+function days(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)}
+function ini(p,n){return ((p||'')[0]||'').toUpperCase()+((n||'')[0]||'').toUpperCase()}
+function initName(s){return s.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()}
+function uid(p){S.seq++;return p+S.seq}
+function toast(m,bad){var t=$('#toast');t.innerHTML='<div class="toast'+(bad?' bad':'')+'" role="status">'+esc(m)+'</div>';clearTimeout(toast.h);toast.h=setTimeout(function(){t.innerHTML=''},3200)}
+
+/* Permissions (équivalent de lib/permissions.ts) */
+function isAdmin(){return S.user&&S.user.role==='admin'}
+var CAN={
+  manageEquip:function(){return isAdmin()},
+  manageCats:function(){return isAdmin()},
+  manageLoans:function(){return isAdmin()},
+  seeAllLoans:function(){return isAdmin()},
+  editNote:function(n){return S.user&&n.u===S.user.id},
+  cancelLoan:function(p){return S.user&&p.u===S.user.id&&p.st==='demande'}
+};
+
+/* Règles métier */
+function overdue(p){return p.st==='sorti'&&p.r<TODAY}
+function overlap(eq,s,r,ignore){return PRETS.filter(function(p){return p.eq===eq&&p.id!==ignore&&(p.st==='accepte'||p.st==='sorti')&&s<=p.r&&p.s<=r})[0]}
+function availability(e){ /* équivalent de get_disponibilites() : ne révèle jamais QUI a le matériel */
+  if(e.etat==='en_reparation')return {k:'rep',l:'En réparation',can:false};
+  var out=PRETS.filter(function(p){return p.eq===e.id&&p.st==='sorti'})[0];
+  if(out)return overdue(out)?{k:'ret',l:'Prêté · retour en retard',can:true}:{k:'pret',l:"Prêté jusqu'au "+fmt(out.r),can:true};
+  var res=PRETS.filter(function(p){return p.eq===e.id&&p.st==='accepte'}).sort(function(a,b){return a.s<b.s?-1:1})[0];
+  if(res)return {k:'acc',l:'Réservé dès le '+fmt(res.s),can:true};
+  return {k:'dispo',l:'Disponible',can:true};
+}
+function loanLabel(p){
+  if(overdue(p))return {k:'ret',l:'En retard · '+days(p.r,TODAY)+' j'};
+  return {
+    demande:{k:'dem',l:'Demande envoyée'},
+    accepte:{k:'acc',l:'Accepté · dès le '+fmt(p.s)},
+    sorti:{k:'pret',l:'Sorti · retour le '+fmt(p.r)},
+    rendu:{k:'rendu',l:'Rendu'},
+    refuse:{k:'ref',l:'Refusé'}
+  }[p.st];
+}
+function pill(k,l){return '<span class="st s-'+k+'"><i></i>'+esc(l)+'</span>'}
+function stats(){
+  var av=EQ.filter(function(e){return availability(e).k==='dispo'}).length;
+  return {total:EQ.length,dispo:av,rep:EQ.filter(function(e){return e.etat==='en_reparation'}).length,
+    dem:PRETS.filter(function(p){return p.st==='demande'}).length,late:PRETS.filter(overdue).length,
+    actifs:PRETS.filter(function(p){return p.st==='accepte'||p.st==='sorti'}).length};
+}
+
+/* ====================== COQUE ====================== */
+var NAV=[['tableau','T','Tableau de bord'],['catalogue','C','Catalogue'],['prets','P','Mes prêts'],['categories','K','Catégories'],['gestion','G','Gestion des prêts'],['profil','U','Profil']];
+function shell(route,inner){
+  var base=route.split('-')[0];if(base==='fiche'||base==='demande')base='catalogue';
+  var nav=NAV.filter(function(n){return n[0]!=='gestion'||CAN.manageLoans()}).map(function(n){
+    return '<a href="#'+n[0]+'"'+(n[0]===base?' aria-current="page"':'')+'><span class="dot" aria-hidden="true">'+n[1]+'</span>'+n[2]+'</a>';
+  }).join('');
+  return '<div class="app"><aside class="panel side"><div class="logo" aria-label="MATOS">MATOS</div><nav class="nav" aria-label="Navigation principale">'+nav+'</nav>'+
+    '<div class="me"><div class="av" style="--c:'+S.user.c+'">'+ini(S.user.prenom,S.user.nom)+'</div><div>'+esc(S.user.prenom)+'<small>'+(isAdmin()?'Responsable':'Membre')+'</small></div></div></aside>'+
+    '<main class="main" id="main">'+inner+'</main></div>';
+}
+function head(t,sub,right){return '<div class="head"><div><h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div>'}
+function thumb(e){var c=by(CATS,e.cat);return '<div class="th" style="--c:'+(c?c.couleur:'#8FB0FF')+'" aria-hidden="true">'+initName(e.nom)+'</div>'}
+
+/* ====================== ÉCRANS ====================== */
+function vLogin(){
+  return '<div class="auth"><div class="logo" aria-label="MATOS">MATOS</div>'+
+  '<div class="panel"><h1 style="font-family:var(--head);font-weight:600;font-size:1.5rem;margin-bottom:14px">Connexion</h1>'+
+  '<form class="form" data-f="login" novalidate><div class="field"><label for="l-mail">E-mail</label><input id="l-mail" type="email" autocomplete="email" placeholder="prenom@exemple.fr"></div>'+
+  '<div class="field"><label for="l-pw">Mot de passe</label><input id="l-pw" type="password" autocomplete="current-password"></div>'+
+  '<div class="err" id="l-err" role="alert"></div><button class="btn solid" type="submit">Se connecter</button></form>'+
+  '<p class="sub" style="margin-top:12px">Pas encore de compte ? <a href="#inscription" style="color:#A9C0FF;font-weight:800">Créer un compte</a></p>'+
+  '<div class="demo"><span class="sub">Raccourcis du prototype (mot de passe <b>Matos2026!</b>)</span><div class="actions">'+
+  '<button class="btn sm" type="button" data-a="demo" data-u="u2">Entrer en membre (Amine)</button>'+
+  '<button class="btn sm" type="button" data-a="demo" data-u="u1">Entrer en responsable</button></div></div></div></div>';
+}
+function vSignup(){
+  return '<div class="auth"><div class="logo" aria-label="MATOS">MATOS</div><div class="panel"><h1 style="font-family:var(--head);font-weight:600;font-size:1.5rem;margin-bottom:14px">Créer un compte</h1>'+
+  '<form class="form" data-f="signup" novalidate><div class="two"><div class="field"><label for="s-p">Prénom</label><input id="s-p" autocomplete="given-name"></div><div class="field"><label for="s-n">Nom</label><input id="s-n" autocomplete="family-name"></div></div>'+
+  '<div class="field"><label for="s-m">E-mail</label><input id="s-m" type="email" autocomplete="email"></div>'+
+  '<div class="field"><label for="s-pw">Mot de passe</label><input id="s-pw" type="password" autocomplete="new-password"><span class="hint">8 caractères minimum</span></div>'+
+  '<div class="field"><label for="s-pw2">Confirmer le mot de passe</label><input id="s-pw2" type="password" autocomplete="new-password"></div>'+
+  '<div class="err" id="s-err" role="alert"></div><button class="btn solid" type="submit">Créer mon compte</button></form>'+
+  '<p class="sub" style="margin-top:12px">Ton compte est toujours créé avec le rôle membre. <a href="#login" style="color:#A9C0FF;font-weight:800">J\'ai déjà un compte</a></p></div></div>';
+}
+function tile(cls,n,t,p,href){return '<a class="tile '+cls+'" href="#'+href+'"><div class="big" aria-hidden="true">'+n+'</div><h3><span class="sr">'+n+' </span>'+t+'</h3><p>'+p+'</p></a>'}
+function loanRow(p,opt){
+  var e=by(EQ,p.eq),u=by(USERS,p.u),l=loanLabel(p);opt=opt||{};
+  var who=opt.who?esc(u.prenom+' '+u.nom)+' · ':'';
+  return '<article class="row'+(overdue(p)?' late':'')+'">'+thumb(e)+'<div><h4><a href="#fiche-'+e.id+'" style="color:inherit;text-decoration:none">'+esc(e.nom)+'</a></h4><div class="sub">'+who+fmt(p.s)+' → '+fmt(p.r)+'</div></div>'+pill(l.k,l.l)+'<div class="actions">'+(opt.actions||'')+'</div></article>';
+}
+function vDash(){
+  var s=stats(),a=isAdmin(),mine=PRETS.filter(function(p){return p.u===S.user.id});
+  var t,body='';
+  if(a){
+    t=tile('b',s.dispo,'Équipements disponibles','Prêts à être empruntés dès aujourd\'hui.','catalogue')+tile('v',s.dem,'Demandes à valider','Des membres attendent ta réponse.','gestion')+tile('c',s.late,s.late>1?'Prêts en retard':'Prêt en retard','À relancer rapidement.','gestion');
+    var dem=PRETS.filter(function(p){return p.st==='demande'});
+    body+='<h2 class="sec">Demandes à valider</h2><div class="list">'+(dem.length?dem.map(function(p){return loanRow(p,{who:1,actions:'<button class="btn ok sm" data-a="step" data-id="'+p.id+'" data-to="accepte">Valider</button><button class="btn danger sm" data-a="step" data-id="'+p.id+'" data-to="refuse">Refuser</button>'})}).join(''):'<div class="empty">Aucune demande en attente.</div>')+'</div>';
+    var late=PRETS.filter(overdue);
+    body+='<h2 class="sec">Prêts en retard</h2><div class="list">'+(late.length?late.map(function(p){return loanRow(p,{who:1,actions:'<button class="btn sm" data-a="step" data-id="'+p.id+'" data-to="rendu">Marquer rendu</button>'})}).join(''):'<div class="empty">Aucun retard. Bravo.</div>')+'</div>';
+    body+='<div class="cards"><div class="card"><div class="sub">Équipements</div><h3 style="font-family:var(--head);font-size:1.8rem">'+s.total+'</h3></div><div class="card"><div class="sub">En réparation</div><h3 style="font-family:var(--head);font-size:1.8rem">'+s.rep+'</h3></div><div class="card"><div class="sub">Prêts actifs</div><h3 style="font-family:var(--head);font-size:1.8rem">'+s.actifs+'</h3></div></div>';
+  }else{
+    var cur=mine.filter(function(p){return p.st==='accepte'||p.st==='sorti'}),dem2=mine.filter(function(p){return p.st==='demande'}),late2=mine.filter(overdue);
+    t=tile('b',cur.length,'Mes prêts en cours','Matériel accepté ou déjà sorti.','prets')+tile('v',dem2.length,'Mes demandes en attente','En attente de validation.','prets')+tile('c',late2.length,late2.length>1?'Retours en retard':'Retour en retard','À rapporter au plus vite.','prets');
+    var next=cur.filter(function(p){return p.st==='sorti'}).sort(function(a,b){return a.r<b.r?-1:1});
+    body+='<h2 class="sec">Mes prochains retours</h2><div class="list">'+(next.length?next.map(function(p){return loanRow(p)}).join(''):'<div class="empty">Rien à rapporter. <a href="#catalogue" style="color:#A9C0FF;font-weight:800">Parcourir le catalogue</a></div>')+'</div>';
+  }
+  var nt=NOTES.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,4);
+  body+='<h2 class="sec">Notes récentes</h2><div class="card">'+nt.map(function(n){var u=by(USERS,n.u),e=by(EQ,n.eq);return '<div class="note"><div class="av" style="--c:'+u.c+'">'+ini(u.prenom,u.nom)+'</div><div><b>'+esc(u.prenom)+'</b><time>'+fmt(n.d)+'</time> · <a href="#fiche-'+e.id+'" style="color:#A9C0FF">'+esc(e.nom)+'</a><p>'+esc(n.t)+'</p></div></div>'}).join('')+'</div>';
+  return head('Bonjour '+esc(S.user.prenom),a?'Voici l\'état du matériel du Club Média.':'Voici un résumé de tes prêts.')+'<div class="tiles">'+t+'</div>'+body;
+}
+function catalogRows(){
+  var f=S.flt,q=f.q.trim().toLowerCase();
+  var r=EQ.filter(function(e){
+    var a=availability(e);
+    return (!q||e.nom.toLowerCase().indexOf(q)>-1)&&(!f.cat||e.cat===f.cat)&&(!f.etat||e.etat===f.etat)&&(!f.dispo||a.k==='dispo');
+  });
+  if(!r.length)return '<div class="empty">Aucun équipement ne correspond à ces filtres.</div>';
+  return r.map(function(e){
+    var a=availability(e),c=by(CATS,e.cat);
+    return '<article class="row">'+thumb(e)+'<div><h4><a href="#fiche-'+e.id+'" style="color:inherit;text-decoration:none">'+esc(e.nom)+'</a></h4><div class="sub">'+esc(c.nom)+' · '+ETAT[e.etat].toLowerCase()+'</div></div>'+pill(a.k,a.l)+
+      '<div class="actions"><a class="btn sm" href="#fiche-'+e.id+'">Voir</a>'+(a.can?'<a class="btn solid sm" href="#demande-'+e.id+'">Demander</a>':'<button class="btn sm" disabled>Indisponible</button>')+'</div></article>';
+  }).join('');
+}
+function vCatalog(){
+  var f=S.flt;
+  var opts=function(arr,sel,all){return '<option value="">'+all+'</option>'+arr.map(function(o){return '<option value="'+o[0]+'"'+(sel===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')};
+  return head('Catalogue',EQ.length+' équipements',CAN.manageEquip()?'<button class="btn solid" data-a="eqform">+ Ajouter un équipement</button>':'')+
+  '<div class="filters" role="search"><label class="sr" for="f-q">Rechercher</label><input class="search" id="f-q" type="search" placeholder="Rechercher un équipement…" value="'+esc(f.q)+'">'+
+  '<label class="sr" for="f-cat">Catégorie</label><select id="f-cat">'+opts(CATS.map(function(c){return [c.id,c.nom]}),f.cat,'Toutes les catégories')+'</select>'+
+  '<label class="sr" for="f-etat">État</label><select id="f-etat">'+opts(Object.keys(ETAT).map(function(k){return [k,ETAT[k]]}),f.etat,'Tous les états')+'</select>'+
+  '<button class="pill p4" id="f-dispo" aria-pressed="'+f.dispo+'" style="--pc:#3DDC97">Disponible seulement</button></div><div class="list" id="cataList">'+catalogRows()+'</div>';
+}
+function vFiche(id){
+  var e=by(EQ,id);if(!e)return head('Équipement introuvable')+'<a class="btn" href="#catalogue">Retour au catalogue</a>';
+  var a=availability(e),c=by(CATS,e.cat);
+  var hist=PRETS.filter(function(p){return p.eq===e.id&&(CAN.seeAllLoans()||p.u===S.user.id)}).sort(function(a,b){return a.s<b.s?1:-1});
+  var notes=NOTES.filter(function(n){return n.eq===e.id}).sort(function(a,b){return a.d<b.d?1:-1});
+  var admin='';
+  if(CAN.manageEquip())admin='<button class="btn sm" data-a="eqform" data-id="'+e.id+'">Modifier</button><button class="btn danger sm" data-a="eqdel" data-id="'+e.id+'">Supprimer</button>';
+  var nh=notes.length?notes.map(function(n){
+    var u=by(USERS,n.u),mine=CAN.editNote(n);
+    if(S.editNote===n.id)return '<div class="note"><div class="av" style="--c:'+u.c+'">'+ini(u.prenom,u.nom)+'</div><form data-f="noteedit" data-id="'+n.id+'" style="flex:1" class="form"><div class="field"><label class="sr" for="ne">Modifier ma note</label><textarea id="ne">'+esc(n.t)+'</textarea></div><div class="actions"><button class="btn solid sm" type="submit">Enregistrer</button><button class="btn sm" type="button" data-a="noteedit" data-id="">Annuler</button></div></form></div>';
+    return '<div class="note"><div class="av" style="--c:'+u.c+'">'+ini(u.prenom,u.nom)+'</div><div style="flex:1;min-width:0"><b>'+esc(u.prenom)+'</b><time>'+fmt(n.d)+'</time><p>'+esc(n.t)+'</p>'+(mine?'<div class="actions" style="margin-top:6px"><button class="btn sm" data-a="noteedit" data-id="'+n.id+'">Modifier</button><button class="btn danger sm" data-a="notedel" data-id="'+n.id+'">Supprimer</button></div>':'')+'</div></div>';
+  }).join(''):'<div class="sub">Aucune note pour l\'instant.</div>';
+  return '<a class="crumb" href="#catalogue">← Catalogue</a>'+head(esc(e.nom),esc(c.nom),'<div class="actions">'+admin+'</div>')+
+  '<div class="fiche"><div class="list"><div class="card"><div class="photo" style="--c:'+c.couleur+'" aria-hidden="true">'+initName(e.nom)+'</div>'+
+  '<p style="margin:14px 0">'+esc(e.desc)+'</p><dl class="kv"><dt>Disponibilité</dt><dd>'+pill(a.k,a.l)+'</dd><dt>État</dt><dd>'+pill(ETAT_CLS[e.etat].slice(2),ETAT[e.etat])+'</dd><dt>Catégorie</dt><dd><span class="dot-c" style="background:'+c.couleur+'"></span>'+esc(c.nom)+'</dd></dl>'+
+  '<div style="margin-top:16px">'+(a.can?'<a class="btn solid" href="#demande-'+e.id+'">Demander un prêt</a>':'<button class="btn" disabled>En réparation : indisponible</button>')+'</div></div>'+
+  '<div class="card"><h2 class="sec" style="margin-bottom:8px">'+(CAN.seeAllLoans()?'Historique des prêts':'Mes prêts sur cet équipement')+'</h2>'+
+  (hist.length?hist.map(function(p){var u=by(USERS,p.u),l=loanLabel(p);return '<div class="note" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+(CAN.seeAllLoans()?esc(u.prenom+' '+u.nom):'Moi')+'</b><div class="sub">'+fmt(p.s)+' → '+fmt(p.r)+'</div></div>'+pill(l.k,l.l)+'</div>'}).join(''):'<div class="sub">Aucun prêt à afficher.</div>')+'</div></div>'+
+  '<div class="card"><h2 class="sec" style="margin-bottom:8px">Notes</h2>'+nh+
+  '<form class="form" data-f="note" data-id="'+e.id+'" style="margin-top:14px;max-width:none"><div class="field"><label for="nt">Ajouter une note</label><textarea id="nt" placeholder="Une astuce, un défaut, un conseil…"></textarea></div><div class="err" id="n-err" role="alert"></div><button class="btn solid" type="submit" style="align-self:flex-start">Publier la note</button></form></div></div>';
+}
+function vDemande(id){
+  var e=by(EQ,id);if(!e)return head('Équipement introuvable');
+  var a=availability(e);
+  if(!a.can)return '<a class="crumb" href="#fiche-'+e.id+'">← '+esc(e.nom)+'</a>'+head('Demande impossible')+'<div class="empty">Cet équipement est en réparation : il ne peut pas être demandé.</div>';
+  return '<a class="crumb" href="#fiche-'+e.id+'">← '+esc(e.nom)+'</a>'+head('Demander un prêt',esc(e.nom))+
+  '<div class="card" style="max-width:560px"><form class="form" data-f="demande" data-id="'+e.id+'" novalidate><div class="two"><div class="field"><label for="d-s">Date de sortie</label><input id="d-s" type="date" value="'+iso(1)+'" min="'+TODAY+'"></div><div class="field"><label for="d-r">Date de retour prévue</label><input id="d-r" type="date" value="'+iso(3)+'" min="'+TODAY+'"></div></div>'+
+  '<div class="err" id="d-err" role="alert"></div><div class="actions"><button class="btn solid" type="submit">Envoyer la demande</button><a class="btn" href="#fiche-'+e.id+'">Annuler</a></div></form></div>';
+}
+var FILT=[['tout','Tous'],['demande','Demandes'],['accepte','Acceptés'],['sorti','Sortis'],['rendu','Rendus'],['refuse','Refusés']];
+function pills(cur,act){return '<div class="filters">'+FILT.map(function(f){return '<button class="pill" data-a="'+act+'" data-v="'+f[0]+'" aria-pressed="'+(cur===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>'}
+function vMine(){
+  var l=PRETS.filter(function(p){return p.u===S.user.id&&(S.pf==='tout'||p.st===S.pf)}).sort(function(a,b){return a.s<b.s?1:-1});
+  return head('Mes prêts','Le suivi de tes demandes et de ton matériel.')+pills(S.pf,'pf')+'<div class="list">'+(l.length?l.map(function(p){return loanRow(p,{actions:CAN.cancelLoan(p)?'<button class="btn danger sm" data-a="cancel" data-id="'+p.id+'">Annuler la demande</button>':''})}).join(''):'<div class="empty">Aucun prêt dans cette catégorie.</div>')+'</div>';
+}
+function vGestion(){
+  if(!CAN.manageLoans())return head('Accès réservé')+'<div class="empty">Cette page est réservée au responsable. Un membre qui tape l\'adresse est redirigé ici (garde côté serveur dans l\'app finale).<br><br><a class="btn solid" href="#tableau">Retour au tableau de bord</a></div>';
+  var l=PRETS.filter(function(p){return S.gf==='tout'||p.st===S.gf}).sort(function(a,b){return (a.st==='demande'?0:1)-(b.st==='demande'?0:1)||(a.s<b.s?1:-1)});
+  return head('Gestion des prêts','Tous les prêts de tous les membres.')+pills(S.gf,'gf')+'<div class="list">'+(l.length?l.map(function(p){
+    var a='';
+    if(p.st==='demande')a='<button class="btn ok sm" data-a="step" data-id="'+p.id+'" data-to="accepte">Valider</button><button class="btn danger sm" data-a="step" data-id="'+p.id+'" data-to="refuse">Refuser</button>';
+    if(p.st==='accepte')a='<button class="btn sm" data-a="step" data-id="'+p.id+'" data-to="sorti">Marquer sorti</button>';
+    if(p.st==='sorti')a='<button class="btn sm" data-a="step" data-id="'+p.id+'" data-to="rendu">Marquer rendu</button>';
+    return loanRow(p,{who:1,actions:a});
+  }).join(''):'<div class="empty">Aucun prêt dans cette catégorie.</div>')+'</div>';
+}
+function vCats(){
+  return head('Catégories',CATS.length+' catégories',CAN.manageCats()?'<button class="btn solid" data-a="catform">+ Nouvelle catégorie</button>':'')+
+  '<div class="cards">'+CATS.map(function(c){var n=EQ.filter(function(e){return e.cat===c.id}).length;
+    return '<div class="card"><h3 style="font-family:var(--head);font-weight:600;font-size:1.15rem"><span class="dot-c" style="background:'+c.couleur+'"></span>'+esc(c.nom)+'</h3><p class="sub" style="margin:6px 0 12px">'+esc(c.description)+'</p><div class="sub" style="margin-bottom:12px">'+n+' équipement'+(n>1?'s':'')+'</div><div class="actions"><button class="btn sm" data-a="catfilter" data-id="'+c.id+'">Voir le matériel</button>'+(CAN.manageCats()?'<button class="btn sm" data-a="catform" data-id="'+c.id+'">Modifier</button><button class="btn danger sm" data-a="catdel" data-id="'+c.id+'">Supprimer</button>':'')+'</div></div>';
+  }).join('')+'</div>';
+}
+function vProfil(){
+  var u=S.user;
+  return head('Profil')+'<div class="card" style="max-width:560px"><div style="display:flex;gap:18px;align-items:center;margin-bottom:18px"><div class="av lg" style="--c:'+u.c+'">'+ini(u.prenom,u.nom)+'</div><div><b style="font-size:1.1rem">'+esc(u.prenom+' '+u.nom)+'</b><div class="sub">'+esc(u.email)+'</div><button class="btn sm" style="margin-top:8px" disabled>Changer l\'avatar (bientôt)</button></div></div>'+
+  '<form class="form" data-f="profil" novalidate><div class="two"><div class="field"><label for="p-p">Prénom</label><input id="p-p" value="'+esc(u.prenom)+'"></div><div class="field"><label for="p-n">Nom</label><input id="p-n" value="'+esc(u.nom)+'"></div></div>'+
+  '<div class="field"><label for="p-m">E-mail</label><input id="p-m" value="'+esc(u.email)+'" readonly></div><div class="field"><label for="p-r">Rôle</label><input id="p-r" value="'+(u.role==='admin'?'Responsable':'Membre')+'" readonly><span class="hint">Le rôle ne peut pas être modifié ici.</span></div>'+
+  '<div class="err" id="p-err" role="alert"></div><div class="actions"><button class="btn solid" type="submit">Enregistrer</button><button class="btn danger" type="button" data-a="logout">Se déconnecter</button></div></form></div>';
+}
+
+/* ====================== MODALES ====================== */
+function modal(h){$('#modal').innerHTML=h?'<div class="modal-bg" data-a="mclose"><div class="modal" role="dialog" aria-modal="true">'+h+'</div></div>':'';var i=$('#modal input,#modal select,#modal textarea,#modal .btn');if(i)i.focus()}
+function mEq(id){
+  var e=id?by(EQ,id):{nom:'',desc:'',etat:'bon',cat:CATS[0].id};
+  return '<h3>'+(id?'Modifier l\'équipement':'Nouvel équipement')+'</h3><form class="form" data-f="eq" data-id="'+(id||'')+'" novalidate style="max-width:none"><div class="field"><label for="m-n">Nom</label><input id="m-n" value="'+esc(e.nom)+'"></div>'+
+  '<div class="field"><label for="m-d">Description</label><textarea id="m-d">'+esc(e.desc)+'</textarea></div><div class="two"><div class="field"><label for="m-c">Catégorie</label><select id="m-c">'+CATS.map(function(c){return '<option value="'+c.id+'"'+(c.id===e.cat?' selected':'')+'>'+esc(c.nom)+'</option>'}).join('')+'</select></div>'+
+  '<div class="field"><label for="m-e">État</label><select id="m-e">'+Object.keys(ETAT).map(function(k){return '<option value="'+k+'"'+(k===e.etat?' selected':'')+'>'+ETAT[k]+'</option>'}).join('')+'</select></div></div><span class="hint">La photo sera ajoutée dans la version finale.</span>'+
+  '<div class="err" id="m-err" role="alert"></div><div class="actions"><button class="btn solid" type="submit">Enregistrer</button><button class="btn" type="button" data-a="mclose">Annuler</button></div></form>';
+}
+function mCat(id){
+  var c=id?by(CATS,id):{nom:'',couleur:'#7FA2FF',description:''};
+  return '<h3>'+(id?'Modifier la catégorie':'Nouvelle catégorie')+'</h3><form class="form" data-f="cat" data-id="'+(id||'')+'" novalidate style="max-width:none"><div class="field"><label for="m-n">Nom</label><input id="m-n" value="'+esc(c.nom)+'"></div>'+
+  '<div class="field"><label for="m-d">Description</label><input id="m-d" value="'+esc(c.description)+'"></div><div class="field"><label for="m-c">Couleur</label><input id="m-c" type="color" value="'+c.couleur+'" style="padding:4px;height:44px"></div>'+
+  '<div class="err" id="m-err" role="alert"></div><div class="actions"><button class="btn solid" type="submit">Enregistrer</button><button class="btn" type="button" data-a="mclose">Annuler</button></div></form>';
+}
+function mConfirm(txt,act,id){return '<h3>Confirmer</h3><p style="margin-bottom:16px">'+txt+'</p><div class="actions"><button class="btn danger" data-a="'+act+'" data-id="'+id+'">Oui, supprimer</button><button class="btn" data-a="mclose">Annuler</button></div>'}
+
+/* ====================== ROUTEUR ====================== */
+function render(){
+  var r=location.hash.slice(1)||(S.user?'tableau':'login'),inner;
+  if(!S.user&&r!=='login'&&r!=='inscription'){location.hash='login';return}
+  if(S.user&&(r==='login'||r==='inscription')){location.hash='tableau';return}
+  $('#proto').innerHTML='<b>Prototype</b> : données de démonstration, rien n\'est enregistré.'+(S.user?' <span class="tag">'+(isAdmin()?'Responsable':'Membre')+' · '+esc(S.user.prenom)+'</span> <a href="#login" data-a="logout" style="color:#A9C0FF;font-weight:800;cursor:pointer">Changer de compte</a>':'');
+  var p=r.split('-'),k=p[0],id=p.slice(1).join('-');
+  if(r==='login'){$('#app').innerHTML=vLogin();return}
+  if(r==='inscription'){$('#app').innerHTML=vSignup();return}
+  var m={tableau:vDash,catalogue:vCatalog,prets:vMine,gestion:vGestion,categories:vCats,profil:vProfil};
+  if(k==='fiche')inner=vFiche(id);else if(k==='demande')inner=vDemande(id);else inner=(m[k]||vDash)();
+  $('#app').innerHTML=shell(r,inner);window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',function(){S.editNote=null;render()});
+
+/* ====================== ACTIONS ====================== */
+function refresh(){var y=window.scrollY;render();window.scrollTo(0,y)}
+function step(id,to){
+  var p=by(PRETS,id);if(!p)return;
+  if(to==='accepte'){var o=overlap(p.eq,p.s,p.r,p.id);if(o){toast('Impossible : l\'équipement est déjà pris du '+fmt(o.s)+' au '+fmt(o.r)+' (dates à contrôler).',true);return}}
+  p.st=to;if(to==='rendu')p.rr=TODAY;
+  toast({accepte:'Demande validée.',refuse:'Demande refusée.',sorti:'Marqué comme sorti.',rendu:'Marqué comme rendu : l\'équipement est libéré.'}[to]);refresh();
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-a]');if(!t){return}
+  var a=t.dataset.a,id=t.dataset.id;
+  if(a==='mclose'){if(ev.target.closest('.modal')&&t.classList.contains('modal-bg'))return;modal('');return}
+  if(a==='demo'){S.user=by(USERS,t.dataset.u);location.hash='tableau';render();return}
+  if(a==='logout'){S.user=null;S.pf='tout';S.gf='tout';location.hash='login';render();return}
+  if(a==='pf'){S.pf=t.dataset.v;refresh();return}
+  if(a==='gf'){S.gf=t.dataset.v;refresh();return}
+  if(a==='step'){step(id,t.dataset.to);return}
+  if(a==='cancel'){var i=PRETS.map(function(p){return p.id}).indexOf(id);if(i>-1&&CAN.cancelLoan(PRETS[i])){PRETS.splice(i,1);toast('Demande annulée.');refresh()}return}
+  if(a==='eqform'){modal(mEq(id));return}
+  if(a==='eqdel'){var e=by(EQ,id);modal(mConfirm('Supprimer « '+esc(e.nom)+' » ? Si cet équipement a des prêts, la suppression sera refusée pour protéger l\'historique.','eqdelok',id));return}
+  if(a==='eqdelok'){if(PRETS.some(function(p){return p.eq===id})){modal('');toast('Suppression refusée : cet équipement a un historique de prêts.',true);return}
+    EQ.splice(EQ.map(function(e){return e.id}).indexOf(id),1);NOTES=NOTES.filter(function(n){return n.eq!==id});modal('');toast('Équipement supprimé.');location.hash='catalogue';render();return}
+  if(a==='catform'){modal(mCat(id));return}
+  if(a==='catdel'){var c=by(CATS,id);modal(mConfirm('Supprimer la catégorie « '+esc(c.nom)+' » ?','catdelok',id));return}
+  if(a==='catdelok'){if(EQ.some(function(e){return e.cat===id})){modal('');toast('Suppression refusée : cette catégorie contient du matériel.',true);return}
+    CATS.splice(CATS.map(function(c){return c.id}).indexOf(id),1);modal('');toast('Catégorie supprimée.');refresh();return}
+  if(a==='catfilter'){S.flt={q:'',cat:id,etat:'',dispo:false};location.hash='catalogue';return}
+  if(a==='noteedit'){S.editNote=id||null;refresh();return}
+  if(a==='notedel'){var n=by(NOTES,id);if(n&&CAN.editNote(n)){NOTES.splice(NOTES.indexOf(n),1);toast('Note supprimée.');refresh()}return}
+});
+/* Filtres du catalogue : on ne redessine que la liste pour garder le focus du champ */
+document.addEventListener('input',function(ev){if(ev.target.id==='f-q'){S.flt.q=ev.target.value;$('#cataList').innerHTML=catalogRows()}});
+document.addEventListener('change',function(ev){
+  if(ev.target.id==='f-cat'){S.flt.cat=ev.target.value;$('#cataList').innerHTML=catalogRows()}
+  if(ev.target.id==='f-etat'){S.flt.etat=ev.target.value;$('#cataList').innerHTML=catalogRows()}
+});
+document.addEventListener('click',function(ev){var b=ev.target.closest('#f-dispo');if(b){S.flt.dispo=!S.flt.dispo;b.setAttribute('aria-pressed',S.flt.dispo);$('#cataList').innerHTML=catalogRows()}});
+
+/* Formulaires (validation, comme zod + react-hook-form dans l'app finale) */
+function setErr(id,m){var e=$('#'+id);if(e)e.textContent=m||''}
+function val(id){return ($('#'+id).value||'').trim()}
+document.addEventListener('submit',function(ev){
+  var f=ev.target.closest('form[data-f]');if(!f)return;ev.preventDefault();var k=f.dataset.f,id=f.dataset.id;
+  if(k==='login'){
+    var u=USERS.filter(function(x){return x.email===val('l-mail').toLowerCase()&&x.pw===$('#l-pw').value})[0];
+    if(!u){setErr('l-err','E-mail ou mot de passe incorrect.');return}
+    S.user=u;location.hash='tableau';render();return;
+  }
+  if(k==='signup'){
+    var p=val('s-p'),n=val('s-n'),m=val('s-m').toLowerCase(),pw=$('#s-pw').value,pw2=$('#s-pw2').value;
+    if(!p||!n)return setErr('s-err','Le prénom et le nom sont obligatoires.');
+    if(!/^\S+@\S+\.\S+$/.test(m))return setErr('s-err','Saisis une adresse e-mail valide.');
+    if(USERS.some(function(x){return x.email===m}))return setErr('s-err','Cette adresse e-mail est déjà utilisée.');
+    if(pw.length<8)return setErr('s-err','Le mot de passe doit faire au moins 8 caractères.');
+    if(pw!==pw2)return setErr('s-err','Les deux mots de passe sont différents.');
+    var nu={id:uid('u'),prenom:p,nom:n,email:m,role:'user',c:'#8FB0FF',pw:pw};USERS.push(nu);S.user=nu;toast('Compte créé. Bienvenue '+p+' !');location.hash='tableau';render();return;
+  }
+  if(k==='demande'){
+    var s=$('#d-s').value,r=$('#d-r').value,e=by(EQ,id);
+    if(!s||!r)return setErr('d-err','Choisis une date de sortie et une date de retour.');
+    if(s<TODAY)return setErr('d-err','La date de sortie ne peut pas être dans le passé.');
+    if(r<=s)return setErr('d-err','Le retour doit être après la sortie.');
+    if(e.etat==='en_reparation')return setErr('d-err','Cet équipement est en réparation.');
+    var o=overlap(id,s,r);if(o)return setErr('d-err','Cet équipement est déjà pris du '+fmt(o.s)+' au '+fmt(o.r)+' : choisis d\'autres dates.');
+    PRETS.push({id:uid('p'),eq:id,u:S.user.id,s:s,r:r,rr:null,st:'demande'});S.pf='tout';toast('Demande envoyée. Le responsable va la valider.');location.hash='prets';return;
+  }
+  if(k==='note'){var t=val('nt');if(!t)return setErr('n-err','Écris quelque chose avant de publier.');NOTES.push({id:uid('n'),t:t,eq:id,u:S.user.id,d:TODAY});toast('Note publiée.');refresh();return}
+  if(k==='noteedit'){var t2=val('ne');if(!t2){toast('La note ne peut pas être vide.',true);return}by(NOTES,id).t=t2;S.editNote=null;toast('Note modifiée.');refresh();return}
+  if(k==='profil'){var p2=val('p-p'),n2=val('p-n');if(!p2||!n2)return setErr('p-err','Le prénom et le nom sont obligatoires.');S.user.prenom=p2;S.user.nom=n2;toast('Profil enregistré.');refresh();return}
+  if(k==='eq'){
+    var nm=val('m-n');if(!nm)return setErr('m-err','Le nom est obligatoire.');
+    if(id){var e2=by(EQ,id);e2.nom=nm;e2.desc=val('m-d');e2.cat=$('#m-c').value;e2.etat=$('#m-e').value;toast('Équipement modifié.')}
+    else{EQ.push({id:uid('e'),nom:nm,desc:val('m-d'),cat:$('#m-c').value,etat:$('#m-e').value});toast('Équipement ajouté au catalogue.')}
+    modal('');refresh();return;
+  }
+  if(k==='cat'){
+    var cn=val('m-n');if(!cn)return setErr('m-err','Le nom est obligatoire.');
+    if(CATS.some(function(c){return c.nom.toLowerCase()===cn.toLowerCase()&&c.id!==id}))return setErr('m-err','Une catégorie porte déjà ce nom.');
+    if(id){var c2=by(CATS,id);c2.nom=cn;c2.description=val('m-d');c2.couleur=$('#m-c').value;toast('Catégorie modifiée.')}
+    else{CATS.push({id:uid('c'),nom:cn,description:val('m-d'),couleur:$('#m-c').value});toast('Catégorie créée.')}
+    modal('');refresh();return;
+  }
+});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')modal('')});
+render();
+</script>
