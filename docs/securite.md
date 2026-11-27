@@ -63,12 +63,72 @@
 - **Fichiers** : un membre ne doit pas pouvoir écrire dans le dossier d'avatar d'un autre, ni dans le bucket des photos d'équipements.
 - **API sans connexion** : un appel avec la seule clé publique et sans session doit être refusé.
 
-## 6. Tests de droits
-*(à remplir en phase 3, étape 3.3)*
+## 6. Tests de droits (phase 3, étape 3.3)
 
-| Cas testé | Rôle simulé | Résultat attendu | Résultat obtenu |
-|---|---|---|---|
-| | | | |
+**Méthode** : chaque cas est exécuté dans une sous-transaction annulée (aucune donnée n'est modifiée), en prenant l'identité d'un rôle Postgres (`anon` ou `authenticated`) et le jeton d'un utilisateur de démo (`request.jwt.claims`). C'est exactement ce que fait l'API Supabase pour un vrai client.
+Un cas « refusé » est soit une erreur (`permission denied`, `violates row-level security policy`), soit 0 ligne touchée : le RLS filtre en silence les lignes qu'on n'a pas le droit de voir ou de modifier.
+
+**Résultat : 45 cas sur 45 conformes.**
+
+### Visiteur (non connecté)
+| Cas | Attendu | Obtenu |
+|---|---|---|
+| Lire équipements, prêts, profils | refusé | `permission denied` |
+| Écrire une note | refusé | `permission denied` |
+
+### Membre (Amine)
+| Cas | Attendu | Obtenu |
+|---|---|---|
+| Lire le catalogue / les catégories | oui | 15 / 6 lignes |
+| Lire les prêts | seulement les siens | 3 lignes (sur 10) |
+| Lire les prêts d'un autre membre | non | 0 ligne |
+| Demander un prêt à son nom | oui | autorisé |
+| **Demander un prêt au nom d'un autre** | non | refusé (RLS) |
+| Créer un prêt déjà « accepté » | non | refusé (RLS) |
+| Demander un équipement en réparation | non | refusé (RLS) |
+| Modifier les dates de sa demande | oui | autorisé |
+| **S'accepter soi-même sa demande** | non | refusé (RLS) |
+| Modifier / supprimer un prêt déjà « sorti » | non | 0 ligne |
+| Modifier / supprimer le prêt d'un autre | non | 0 ligne |
+| Annuler sa demande | oui | autorisé |
+| Modifier son profil (prénom) | oui | autorisé |
+| **Se passer admin (`role = 'admin'`)** | non | refusé (RLS) |
+| Modifier le profil d'un autre | non | 0 ligne |
+| Créer ou supprimer un profil | non | `permission denied` |
+| Créer une catégorie / un équipement | non | refusé (RLS) |
+| Modifier / supprimer un équipement | non | 0 ligne |
+| Écrire une note à son nom | oui | autorisé |
+| **Écrire une note au nom d'un autre** | non | refusé (RLS) |
+| Modifier / supprimer sa propre note | oui | autorisé |
+| Modifier / supprimer la note d'un autre | non | 0 ligne |
+
+### Responsable (admin)
+| Cas | Attendu | Obtenu |
+|---|---|---|
+| Lire tous les prêts | oui | 10 lignes |
+| Créer une catégorie, un équipement | oui | autorisé |
+| Modifier un équipement | oui | autorisé |
+| Valider une demande (demande → accepté) | oui | autorisé |
+| Marquer un prêt rendu | oui | autorisé |
+| Supprimer un équipement sans prêt | oui | autorisé |
+| Supprimer un équipement ayant des prêts | non | refusé (clé étrangère, historique protégé) |
+| Créer un prêt au nom d'un autre | non | refusé (RLS) |
+| Modifier le profil d'un autre | non | 0 ligne |
+| Supprimer la note d'un autre | non | 0 ligne |
+
+### Défaut trouvé et corrigé pendant les tests
+Au premier passage, **tous** les cas « membre » et « admin » étaient refusés (`permission denied`). Cause : sur ce projet, le rôle `authenticated` n'avait aucun droit `SELECT/INSERT/UPDATE/DELETE` sur les tables. Il avait en revanche `TRUNCATE`, qui **contourne le RLS**.
+Correction (`supabase/migrations/20261127140000_grants.sql`) : on retire tout, puis on redonne le minimum. Pour `profiles`, seulement `SELECT` et `UPDATE` (jamais de création ni de suppression par l'API).
+
+**Leçon** : la sécurité Postgres a deux couches. Les `GRANT` disent *si* on peut utiliser une table, le RLS dit *sur quelles lignes*. Il faut les deux, et seuls les tests permettent de le voir.
+
+### Avertissements de l'analyseur de sécurité Supabase
+- `is_admin()` et `current_user_role()` sont appelables par un utilisateur connecté : **voulu**. Les policies en ont besoin et elles ne renvoient que l'information de l'appelant.
+- Protection contre les mots de passe compromis désactivée : réglage à activer dans Authentication.
+
+### Limites connues
+- L'admin peut modifier un prêt librement, y compris sauter des étapes (ex. `demande` → `rendu`). Les transitions seront encadrées en phase 11 (`rendre_pret`) ou par un déclencheur.
+- L'admin ne peut pas modifier le profil d'un autre ni changer son rôle via l'API : la promotion d'un admin se fait par SQL.
 
 ## 7. Attaques testées
 *(à remplir en phase 12)*
