@@ -1,0 +1,52 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { aujourdhui } from "@/lib/format";
+import { peutDemanderUnPret } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { demandePretSchema, erreurDates, type DemandePretValues } from "@/lib/validation/pret";
+
+export type ResultatAction = { error: string };
+
+/**
+ * Demande de prêt. Le rôle est lu en base, l'emprunteur est TOUJOURS l'utilisateur connecté
+ * (jamais une valeur du formulaire) et le statut est toujours « demande ».
+ * La base vérifie aussi : RLS, dates cohérentes, pas de chevauchement, pas de réparation.
+ */
+export async function demanderPret(values: DemandePretValues): Promise<ResultatAction> {
+  const parsed = demandePretSchema.safeParse(values);
+  if (!parsed.success) return { error: "Vérifiez les dates saisies." };
+  const { equipementId, dateSortie, dateRetourPrevue } = parsed.data;
+
+  const message = erreurDates(dateSortie, dateRetourPrevue, aujourdhui());
+  if (message) return { error: message };
+
+  const user = await getCurrentUser();
+  if (!peutDemanderUnPret(user.role)) {
+    return { error: "Le responsable gère les prêts, il n'en demande pas." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("prets").insert({
+    equipement_id: equipementId,
+    emprunteur_id: user.id,
+    date_sortie: dateSortie,
+    date_retour_prevue: dateRetourPrevue,
+    statut: "demande",
+  });
+
+  if (error) {
+    if (error.code === "P0001") return { error: error.message };
+    if (error.code === "42501") {
+      return { error: "Cet équipement ne peut pas être demandé (en réparation ou introuvable)." };
+    }
+    if (error.code === "23503") return { error: "Cet équipement n'existe plus." };
+    return { error: "Impossible d'envoyer la demande pour le moment. Réessayez dans un instant." };
+  }
+
+  revalidatePath("/prets");
+  revalidatePath("/");
+  redirect("/prets");
+}

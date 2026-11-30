@@ -38,9 +38,15 @@ const statsSchema = z.object({
   en_retard: z.number().int(),
 });
 
+const periodeSchema = z.object({
+  date_sortie: date,
+  date_retour_prevue: date,
+});
+
 export type Disponibilite = z.infer<typeof disponibiliteSchema>;
 export type PretEnRetard = z.infer<typeof retardSchema>;
 export type Stats = z.infer<typeof statsSchema>;
+export type PeriodeOccupee = z.infer<typeof periodeSchema>;
 
 /** Disponibilité de chaque équipement, indexée par id. Aucune identité d'emprunteur. */
 export async function getDisponibilites(supabase: Client): Promise<Map<string, Disponibilite>> {
@@ -62,4 +68,16 @@ export async function getStats(supabase: Client): Promise<Stats> {
   const { data, error } = await supabase.rpc("get_stats");
   if (error) throw new Error("Impossible de charger les chiffres.");
   return statsSchema.parse(z.array(statsSchema).length(1).parse(data)[0]);
+}
+
+/** Périodes déjà prises d'un équipement (dates seulement, jamais l'emprunteur). */
+export async function getPeriodesOccupees(
+  supabase: Client,
+  equipementId: string,
+): Promise<PeriodeOccupee[]> {
+  const { data, error } = await supabase.rpc("get_periodes_occupees", {
+    p_equipement_id: equipementId,
+  });
+  if (error) throw new Error("Impossible de charger les périodes déjà prises.");
+  return z.array(periodeSchema).parse(data);
 }

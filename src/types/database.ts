@@ -222,6 +222,13 @@ export type Database = {
           prete: boolean
         }[]
       }
+      get_periodes_occupees: {
+        Args: { p_equipement_id: string }
+        Returns: {
+          date_retour_prevue: string
+          date_sortie: string
+        }[]
+      }
       get_prets_en_retard: {
         Args: never
         Returns: {
