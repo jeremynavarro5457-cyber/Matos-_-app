@@ -71,3 +71,17 @@ export function correspondAuFiltre(
   if (filtre === "retard") return statut === "sorti" && dateRetourPrevue < aujourdhui;
   return statut === filtre;
 }
+
+/** Actions du responsable : statut de départ, statut d'arrivée, libellés. */
+export const ACTIONS_PRET = {
+  valider: { de: "demande", vers: "accepte", libelle: "Valider", fait: "Demande validée." },
+  refuser: { de: "demande", vers: "refuse", libelle: "Refuser", fait: "Demande refusée." },
+  sortir: { de: "accepte", vers: "sorti", libelle: "Marquer sorti", fait: "Prêt marqué comme sorti." },
+  rendre: { de: "sorti", vers: "rendu", libelle: "Marquer rendu", fait: "Prêt marqué comme rendu." },
+} as const;
+export type ActionPret = keyof typeof ACTIONS_PRET;
+export const actionPretSchema = z.enum(["valider", "refuser", "sortir", "rendre"]);
+
+/** Actions proposées pour un prêt, selon son statut (seuls les passages autorisés). */
+export const actionsPossibles = (statut: string): ActionPret[] =>
+  (Object.keys(ACTIONS_PRET) as ActionPret[]).filter((a) => ACTIONS_PRET[a].de === statut);

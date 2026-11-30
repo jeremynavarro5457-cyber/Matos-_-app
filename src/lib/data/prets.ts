@@ -39,3 +39,15 @@ export async function getMesPrets(supabase: Client, userId: string) {
   if (error) throw new Error("Impossible de charger vos prêts.");
   return data;
 }
+
+/** Tous les prêts, pour le responsable (la RLS les montre à lui seul). Les demandes en attente d'abord. */
+export async function getTousLesPrets(supabase: Client) {
+  const { data, error } = await supabase
+    .from("prets")
+    .select(
+      "id, statut, date_sortie, date_retour_prevue, equipement:equipements(id, nom), emprunteur:profiles!prets_emprunteur_id_fkey(prenom, nom)",
+    )
+    .order("date_sortie", { ascending: false });
+  if (error) throw new Error("Impossible de charger les prêts.");
+  return data;
+}

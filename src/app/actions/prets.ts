@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { aujourdhui } from "@/lib/format";
-import { peutDemanderUnPret } from "@/lib/permissions";
+import { peutDemanderUnPret, peutGererLesPrets } from "@/lib/permissions";
+import { ACTIONS_PRET, actionPretSchema } from "@/lib/prets";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { demandePretSchema, erreurDates, type DemandePretValues } from "@/lib/validation/pret";
@@ -83,4 +84,48 @@ export async function annulerDemande(pretId: string): Promise<ResultatAction | {
   revalidatePath("/prets");
   revalidatePath("/");
   return { ok: true };
+}
+
+/**
+ * Valider, refuser, marquer sorti ou rendu (responsable seulement).
+ * L'UPDATE est conditionné au statut de départ : si un autre onglet ou un autre responsable a déjà
+ * traité le prêt, rien n'est modifié. La base refuse aussi tout passage non autorisé (déclencheur).
+ */
+export async function changerStatutPret(
+  pretId: string,
+  action: string,
+): Promise<ResultatAction | { ok: true; message: string }> {
+  const id = z.guid().safeParse(pretId);
+  const act = actionPretSchema.safeParse(action);
+  if (!id.success || !act.success) return { error: "Action impossible : prêt introuvable." };
+
+  const user = await getCurrentUser();
+  if (!peutGererLesPrets(user.role)) return { error: "Action réservée au responsable." };
+
+  const { de, vers, fait } = ACTIONS_PRET[act.data];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("prets")
+    .update(vers === "rendu" ? { statut: vers, date_retour_reelle: aujourdhui() } : { statut: vers })
+    .eq("id", id.data)
+    .eq("statut", de)
+    .select("id");
+
+  if (error) {
+    // 23P01 : contrainte d'exclusion (période déjà prise par un autre prêt accepté ou sorti).
+    if (error.code === "23P01") {
+      return { error: "Impossible de valider : l'équipement est déjà prêté sur cette période." };
+    }
+    if (error.code === "P0001") return { error: error.message };
+    return { error: "Impossible de modifier le prêt pour le moment. Réessayez dans un instant." };
+  }
+  if (data.length === 0) {
+    revalidatePath("/admin/prets");
+    return { error: "Ce prêt a déjà changé de statut. La liste a été rafraîchie." };
+  }
+
+  revalidatePath("/admin/prets");
+  revalidatePath("/");
+  revalidatePath("/equipements");
+  return { ok: true, message: fait };
 }

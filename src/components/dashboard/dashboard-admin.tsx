@@ -34,14 +34,14 @@ export async function DashboardAdmin({ aujourdhui }: { aujourdhui: string }) {
           nombre={stats.demandes_en_attente}
           titre={stats.demandes_en_attente > 1 ? "Demandes à valider" : "Demande à valider"}
           texte="Des membres attendent votre réponse."
-          href="/admin/prets"
+          href="/admin/prets?statut=demande"
         />
         <Tuile
           couleur="corail"
           nombre={stats.en_retard}
           titre={stats.en_retard > 1 ? "Prêts en retard" : "Prêt en retard"}
           texte="À relancer rapidement."
-          href="/admin/prets"
+          href="/admin/prets?statut=retard"
         />
       </section>
 
