@@ -226,6 +226,7 @@ var CAN={
   manageLoans:function(){return isAdmin()},
   seeAllLoans:function(){return isAdmin()},
   editNote:function(n){return S.user&&n.u===S.user.id},
+  requestLoan:function(){return S.user&&S.user.role==='user'},
   cancelLoan:function(p){return S.user&&p.u===S.user.id&&p.st==='demande'}
 };
 
@@ -262,7 +263,7 @@ function stats(){
 var NAV=[['tableau','T','Tableau de bord'],['catalogue','C','Catalogue'],['prets','P','Mes prêts'],['categories','K','Catégories'],['gestion','G','Gestion des prêts'],['profil','U','Profil']];
 function shell(route,inner){
   var base=route.split('-')[0];if(base==='fiche'||base==='demande')base='catalogue';
-  var nav=NAV.filter(function(n){return n[0]!=='gestion'||CAN.manageLoans()}).map(function(n){
+  var nav=NAV.filter(function(n){return (n[0]!=='gestion'||CAN.manageLoans())&&(n[0]!=='prets'||CAN.requestLoan())}).map(function(n){
     return '<a href="#'+n[0]+'"'+(n[0]===base?' aria-current="page"':'')+'><span class="dot" aria-hidden="true">'+n[1]+'</span>'+n[2]+'</a>';
   }).join('');
   return '<div class="app"><aside class="panel side"><div class="logo" aria-label="MATOS">MATOS</div><nav class="nav" aria-label="Navigation principale">'+nav+'</nav>'+
@@ -329,7 +330,7 @@ function catalogRows(){
   return r.map(function(e){
     var a=availability(e),c=by(CATS,e.cat);
     return '<article class="row">'+thumb(e)+'<div><h4><a href="#fiche-'+e.id+'" style="color:inherit;text-decoration:none">'+esc(e.nom)+'</a></h4><div class="sub">'+esc(c.nom)+' · '+ETAT[e.etat].toLowerCase()+'</div></div>'+pill(a.k,a.l)+
-      '<div class="actions"><a class="btn sm" href="#fiche-'+e.id+'">Voir</a>'+(a.can?'<a class="btn solid sm" href="#demande-'+e.id+'">Demander</a>':'<button class="btn sm" disabled>Indisponible</button>')+'</div></article>';
+      '<div class="actions"><a class="btn sm" href="#fiche-'+e.id+'">Voir</a>'+(!CAN.requestLoan()?'':a.can?'<a class="btn solid sm" href="#demande-'+e.id+'">Demander</a>':'<button class="btn sm" disabled>Indisponible</button>')+'</div></article>';
   }).join('');
 }
 function vCatalog(){
@@ -356,13 +357,14 @@ function vFiche(id){
   return '<a class="crumb" href="#catalogue">← Catalogue</a>'+head(esc(e.nom),esc(c.nom),'<div class="actions">'+admin+'</div>')+
   '<div class="fiche"><div class="list"><div class="card"><div class="photo" style="--c:'+c.couleur+'" aria-hidden="true">'+initName(e.nom)+'</div>'+
   '<p style="margin:14px 0">'+esc(e.desc)+'</p><dl class="kv"><dt>Disponibilité</dt><dd>'+pill(a.k,a.l)+'</dd><dt>État</dt><dd>'+pill(ETAT_CLS[e.etat].slice(2),ETAT[e.etat])+'</dd><dt>Catégorie</dt><dd><span class="dot-c" style="background:'+c.couleur+'"></span>'+esc(c.nom)+'</dd></dl>'+
-  '<div style="margin-top:16px">'+(a.can?'<a class="btn solid" href="#demande-'+e.id+'">Demander un prêt</a>':'<button class="btn" disabled>En réparation : indisponible</button>')+'</div></div>'+
+  (CAN.requestLoan()?'<div style="margin-top:16px">'+(a.can?'<a class="btn solid" href="#demande-'+e.id+'">Demander un prêt</a>':'<button class="btn" disabled>En réparation : indisponible</button>')+'</div>':'')+'</div>'+
   '<div class="card"><h2 class="sec" style="margin-bottom:8px">'+(CAN.seeAllLoans()?'Historique des prêts':'Mes prêts sur cet équipement')+'</h2>'+
   (hist.length?hist.map(function(p){var u=by(USERS,p.u),l=loanLabel(p);return '<div class="note" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+(CAN.seeAllLoans()?esc(u.prenom+' '+u.nom):'Moi')+'</b><div class="sub">'+fmt(p.s)+' → '+fmt(p.r)+'</div></div>'+pill(l.k,l.l)+'</div>'}).join(''):'<div class="sub">Aucun prêt à afficher.</div>')+'</div></div>'+
   '<div class="card"><h2 class="sec" style="margin-bottom:8px">Notes</h2>'+nh+
   '<form class="form" data-f="note" data-id="'+e.id+'" style="margin-top:14px;max-width:none"><div class="field"><label for="nt">Ajouter une note</label><textarea id="nt" placeholder="Une astuce, un défaut, un conseil…"></textarea></div><div class="err" id="n-err" role="alert"></div><button class="btn solid" type="submit" style="align-self:flex-start">Publier la note</button></form></div></div>';
 }
 function vDemande(id){
+  if(!CAN.requestLoan())return head('Accès réservé')+'<div class="empty">Seuls les membres font des demandes de prêt. Le responsable les valide depuis la gestion des prêts.<br><br><a class="btn solid" href="#gestion">Gestion des prêts</a></div>';
   var e=by(EQ,id);if(!e)return head('Équipement introuvable');
   var a=availability(e);
   if(!a.can)return '<a class="crumb" href="#fiche-'+e.id+'">← '+esc(e.nom)+'</a>'+head('Demande impossible')+'<div class="empty">Cet équipement est en réparation : il ne peut pas être demandé.</div>';
@@ -373,6 +375,7 @@ function vDemande(id){
 var FILT=[['tout','Tous'],['demande','Demandes'],['accepte','Acceptés'],['sorti','Sortis'],['rendu','Rendus'],['refuse','Refusés']];
 function pills(cur,act){return '<div class="filters">'+FILT.map(function(f){return '<button class="pill" data-a="'+act+'" data-v="'+f[0]+'" aria-pressed="'+(cur===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>'}
 function vMine(){
+  if(!CAN.requestLoan())return head('Accès réservé')+'<div class="empty">Cette page est réservée aux membres. Le responsable gère les prêts de tous depuis la gestion des prêts.<br><br><a class="btn solid" href="#gestion">Gestion des prêts</a></div>';
   var l=PRETS.filter(function(p){return p.u===S.user.id&&(S.pf==='tout'||p.st===S.pf)}).sort(function(a,b){return a.s<b.s?1:-1});
   return head('Mes prêts','Le suivi de tes demandes et de ton matériel.')+pills(S.pf,'pf')+'<div class="list">'+(l.length?l.map(function(p){return loanRow(p,{actions:CAN.cancelLoan(p)?'<button class="btn danger sm" data-a="cancel" data-id="'+p.id+'">Annuler la demande</button>':''})}).join(''):'<div class="empty">Aucun prêt dans cette catégorie.</div>')+'</div>';
 }
@@ -491,6 +494,7 @@ document.addEventListener('submit',function(ev){
     var nu={id:uid('u'),prenom:p,nom:n,email:m,role:'user',c:'#8FB0FF',pw:pw};USERS.push(nu);S.user=nu;toast('Compte créé. Bienvenue '+p+' !');location.hash='tableau';render();return;
   }
   if(k==='demande'){
+    if(!CAN.requestLoan())return;
     var s=$('#d-s').value,r=$('#d-r').value,e=by(EQ,id);
     if(!s||!r)return setErr('d-err','Choisis une date de sortie et une date de retour.');
     if(s<TODAY)return setErr('d-err','La date de sortie ne peut pas être dans le passé.');

@@ -24,7 +24,7 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 
 ### 2. Tableau de bord `/` 👤 🛠️
 - **On voit (membre)** : ses prêts en cours, le prochain retour à faire, un raccourci vers le catalogue.
-- **On voit (admin)** : les chiffres clés (équipements, disponibles, prêtés, en réparation), le nombre de demandes en attente, la liste des **prêts en retard**.
+- **On voit (admin)** : les chiffres clés (équipements, disponibles, prêtés, en réparation), les **demandes à valider** (avec « Valider » et « Refuser » directement), la liste des **prêts en retard**. Le responsable n'a pas de « mes prêts » : il ne demande pas de matériel.
 - **On peut** : cliquer vers une demande à traiter (admin) ou vers un prêt (membre).
 
 ### 3. Catalogue `/equipements` 👤 🛠️
@@ -39,15 +39,17 @@ Légende : 👤 membre · 🛠️ responsable (admin) · 🌐 visiteur
 - **On peut** : demander un prêt (si l'équipement n'est pas en réparation), écrire une note, modifier ou supprimer ses propres notes.
 - **Admin en plus** : modifier ou supprimer l'équipement, changer sa photo.
 
-### 5. Demande de prêt `/equipements/[id]/demande` 👤 🛠️
+### 5. Demande de prêt `/equipements/[id]/demande` 👤 (membres uniquement)
 - **On voit** : l'équipement concerné, deux dates (sortie, retour prévu).
 - **On peut** : envoyer la demande.
 - **Validation** : le retour doit être après la sortie ; la sortie ne peut pas être dans le passé ; l'équipement ne doit pas être déjà prêté sur cette période ni en réparation.
 - **Résultat** : le prêt est créé au statut « demande » et l'utilisateur arrive sur « Mes prêts ».
+- **Accès** : le responsable ne fait pas de demande, il les gère. Le bouton « Demander » n'existe pas pour lui, et la base refuse aussi l'écriture.
 
-### 6. Mes prêts `/prets` 👤 🛠️
+### 6. Mes prêts `/prets` 👤 (membres uniquement)
 - **On voit** : la liste de ses propres prêts avec un badge de statut (demande, accepté, sorti, rendu, refusé, en retard), les dates et l'équipement.
 - **On peut** : filtrer par statut, annuler une demande tant qu'elle est au statut « demande ».
+- **Accès** : le responsable n'a pas cet écran (il a la gestion des prêts).
 
 ### 7. Gestion des prêts `/admin/prets` 🛠️
 - **On voit** : tous les prêts de tous les membres, avec emprunteur, équipement, dates, statut. Les demandes en attente et les retards sont mis en évidence.
@@ -122,7 +124,7 @@ Visiteur : uniquement `/login` et `/inscription`.
 | Tableau de bord | oui | oui |
 | Catalogue | oui | oui |
 | Catégories | oui | oui |
-| Mes prêts | oui | oui |
+| Mes prêts | oui | non |
 | Gestion des prêts | non | oui |
 | Profil / déconnexion | oui | oui |
 

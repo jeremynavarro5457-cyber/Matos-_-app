@@ -17,7 +17,7 @@ Personne ne sait en temps réel quel matériel est disponible, qui l'a, et quand
 | Rôle | Qui | Ce qu'il veut |
 |---|---|---|
 | **Membre** | Toute personne autorisée à emprunter (étudiant, salarié, adhérent) | Trouver du matériel disponible et le réserver sans passer par 3 messages. |
-| **Responsable (admin)** | Le gestionnaire du parc de matériel | Garder le contrôle : valider les demandes, suivre le matériel et relancer les retards. |
+| **Responsable (admin)** | Le gestionnaire du parc de matériel | Garder le contrôle : valider les demandes, suivre le matériel et relancer les retards. Il **gère** les prêts, il n'en demande pas. |
 
 ## Scénario de démonstration : le Club Média
 Pour la démo, MATOS est utilisé par le **Club Média** d'une école. Le club possède caméras, appareils photo, micros, ordinateurs, enceintes et outils, et les prête à ses membres. Les données de démonstration (15 équipements, 4 comptes, 10 prêts) reprennent ce contexte.

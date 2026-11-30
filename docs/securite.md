@@ -15,7 +15,7 @@
 |---|---|
 | **Visiteur** | Non connecté. N'a accès à rien, sauf à la page de connexion. |
 | **Membre** (`user`) | Connecté. Consulte le catalogue et gère ses propres demandes et notes. |
-| **Responsable** (`admin`) | Connecté. Peut tout ce que fait un membre, plus la gestion du matériel et des prêts. |
+| **Responsable** (`admin`) | Connecté. **Gère** le matériel et les prêts des membres. Il n'emprunte pas : il ne fait aucune demande de prêt. |
 
 ## 3. Tableau des rôles
 
@@ -25,9 +25,9 @@
 | Se connecter, se déconnecter | oui | oui | oui |
 | Voir le catalogue et la fiche d'un équipement | non | oui | oui |
 | Voir les catégories | non | oui | oui |
-| Demander un prêt (à son nom) | non | oui | oui |
-| Annuler sa demande (tant qu'elle est « demande ») | non | oui | oui |
-| Voir ses propres prêts | non | oui | oui |
+| Demander un prêt (à son nom) | non | oui | **non** |
+| Annuler sa demande (tant qu'elle est « demande ») | non | oui | non (sans objet) |
+| Voir ses propres prêts (« Mes prêts ») | non | oui | non (il voit tous les prêts) |
 | Voir les prêts des autres membres | non | non | oui |
 | Écrire une note sur un équipement | non | oui | oui |
 | Modifier ou supprimer ses propres notes | non | oui | oui |
@@ -47,7 +47,7 @@
 | Table | Lire | Créer | Modifier | Supprimer |
 |---|---|---|---|---|
 | `equipements`, `categories` | membre | admin | admin | admin |
-| `prets` | emprunteur voit les siens ; admin voit tout | membre, uniquement à son nom (`emprunteur_id = auth.uid()`) | emprunteur tant que « demande » ; admin toujours | emprunteur si « demande » ; admin |
+| `prets` | emprunteur voit les siens ; admin voit tout | **membre uniquement** (jamais l'admin), à son nom (`emprunteur_id = auth.uid()`) | emprunteur tant que « demande » ; admin toujours | emprunteur si « demande » ; admin |
 | `notes` | membre | membre, uniquement à son nom | auteur | auteur |
 | `profiles` | membre | personne (c'est le déclencheur `handle_new_user`) | son propre profil, sans changer le rôle | personne |
 
@@ -56,6 +56,7 @@
 
 ## 5. Cas particuliers à surveiller
 - **Élévation de privilège** : un membre ne doit pas pouvoir faire `update profiles set role = 'admin'`.
+- **Rôle de gestion** : le responsable ne doit pas pouvoir créer de prêt, même à son propre nom (règle dans la policy `prets_insert_membre_a_son_nom`, pas seulement dans l'interface).
 - **Usurpation** : un membre ne doit pas pouvoir créer un prêt avec l'`emprunteur_id` d'un autre.
 - **Changement de statut** : un membre ne doit pas pouvoir passer son propre prêt de « demande » à « accepté » ou « sorti ».
 - **Matériel en réparation** : une demande sur un équipement `en_reparation` doit être refusée.
@@ -136,6 +137,7 @@ Correction (`supabase/migrations/20261127140000_grants.sql`) : on retire tout, p
 | Attaque | Résultat | Faille ? | Correction |
 |---|---|---|---|
 | Créer un prêt au nom d'un autre | | | |
+| Le responsable crée un prêt (à son nom) | refusé (RLS), testé en phase 3 | non | rien à corriger |
 | Se passer admin | | | |
 | Modifier un équipement en tant que membre | | | |
 | Envoyer un fichier dans le dossier d'un autre | | | |
