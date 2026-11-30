@@ -108,6 +108,6 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publique du projet>
 - Commits courts en français, poussés sur `main`.
 
 ## État d'avancement
-- Fait : cadrage, base de données, RLS, stockage, design system, prototype testé, projet Next.js créé, CLAUDE.md, tokens du design system (`globals.css`, page de contrôle `/design`).
-- En cours : phase 6, il reste les variables d'environnement (étape 6.4).
-- À venir : authentification (phase 7), pages en lecture (8), formulaires et actions (9), photos (10), fonctions Postgres `get_disponibilites`, `get_prets_en_retard`, `get_stats`, `rendre_pret` (11), red team (12), mise en ligne Vercel (13), documentation et démo (14).
+- Fait : cadrage, base de données, RLS, stockage, design system, prototype testé, projet Next.js créé, CLAUDE.md, tokens du design system (`globals.css`, page de contrôle `/design`), variables d'environnement, authentification (phase 7 : clients Supabase, `proxy.ts`, `/login`, `/inscription`, déconnexion, `getCurrentUser`).
+- Limite connue : l'inscription réelle n'a pas pu être testée de bout en bout (limite d'envoi d'e-mails de Supabase, confirmation d'e-mail active). À régler avant la démo : désactiver « Confirm email » ou configurer un SMTP.
+- À venir : pages en lecture (8), formulaires et actions (9), photos (10), fonctions Postgres `get_disponibilites`, `get_prets_en_retard`, `get_stats`, `rendre_pret` (11), red team (12), mise en ligne Vercel (13), documentation et démo (14).
