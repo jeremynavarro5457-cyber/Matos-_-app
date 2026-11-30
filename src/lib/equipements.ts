@@ -28,16 +28,24 @@ export const tonEtat = (etat: Etat) => TON_ETAT[etat];
 
 export type Disponibilite =
   | { type: "reparation" }
-  | { type: "prete"; jusquau: string | null }
+  | { type: "prete"; jusquau: string | null; enRetard: boolean }
   | { type: "libre" };
 
 /** « Prêté » = un prêt accepté ou sorti (voir get_disponibilites). Un équipement en réparation n'est pas empruntable. */
 export function calculerDisponibilite(
   etat: Etat,
   dispo: { prete: boolean; jusqu_au: string | null } | undefined,
+  jour: string,
 ): Disponibilite {
   if (etat === "en_reparation") return { type: "reparation" };
-  if (dispo?.prete) return { type: "prete", jusquau: dispo.jusqu_au };
+  // Retour prévu dépassé : on le dit (« Retour attendu depuis… »), sans jamais dire qui a l'équipement.
+  if (dispo?.prete) {
+    return {
+      type: "prete",
+      jusquau: dispo.jusqu_au,
+      enRetard: dispo.jusqu_au !== null && dispo.jusqu_au < jour,
+    };
+  }
   return { type: "libre" };
 }
 

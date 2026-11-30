@@ -61,10 +61,10 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
   ]);
 
   const etat = lireEtat(equipement.etat);
-  const dispo = calculerDisponibilite(etat, disponibilites.get(equipement.id));
   const categorie = equipement.categories;
   const couleur = categorie ? couleurSure(categorie.couleur) : null;
   const jour = aujourdhui();
+  const dispo = calculerDisponibilite(etat, disponibilites.get(equipement.id), jour);
 
   return (
     <>

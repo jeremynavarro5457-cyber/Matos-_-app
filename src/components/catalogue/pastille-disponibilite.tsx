@@ -7,6 +7,9 @@ export function PastilleDisponibilite({ dispo }: { dispo: Disponibilite }) {
     case "reparation":
       return <StatusPill tone="reparation">En réparation</StatusPill>;
     case "prete":
+      if (dispo.enRetard && dispo.jusquau) {
+        return <StatusPill tone="retard">Retour attendu depuis le {formaterJour(dispo.jusquau)}</StatusPill>;
+      }
       return (
         <StatusPill tone="sorti">
           {dispo.jusquau ? `Prêté jusqu'au ${formaterJour(dispo.jusquau)}` : "Prêté"}

@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { getCategories, getEquipements } from "@/lib/data/equipements";
 import { calculerDisponibilite, filtresSchema, lireEtat } from "@/lib/equipements";
+import { aujourdhui } from "@/lib/format";
 import { getDisponibilites } from "@/lib/rpc";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,6 +35,7 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/equipemen
     getDisponibilites(supabase),
   ]);
 
+  const jour = aujourdhui();
   const lignes = equipements
     .map((e) => {
       const etat = lireEtat(e.etat);
@@ -42,7 +44,7 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/equipemen
         nom: e.nom,
         etat,
         categorie: e.categories ? { nom: e.categories.nom, couleur: e.categories.couleur } : null,
-        dispo: calculerDisponibilite(etat, disponibilites.get(e.id)),
+        dispo: calculerDisponibilite(etat, disponibilites.get(e.id), jour),
       };
     })
     .filter((l) => filtres.dispo !== "1" || l.dispo.type === "libre");
