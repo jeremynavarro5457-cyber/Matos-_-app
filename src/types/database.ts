@@ -229,6 +229,7 @@ export type Database = {
           date_sortie: string
         }[]
       }
+      rendre_pret: { Args: { p_pret_id: string }; Returns: string }
       get_prets_en_retard: {
         Args: never
         Returns: {

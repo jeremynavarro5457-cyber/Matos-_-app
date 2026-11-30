@@ -81,3 +81,10 @@ export async function getPeriodesOccupees(
   if (error) throw new Error("Impossible de charger les périodes déjà prises.");
   return z.array(periodeSchema).parse(data);
 }
+
+/** Marque un prêt « rendu » (responsable seulement). Renvoie la date de retour réelle, celle du serveur. */
+export async function rendrePret(supabase: Client, pretId: string) {
+  const { data, error } = await supabase.rpc("rendre_pret", { p_pret_id: pretId });
+  if (error) return { ok: false, code: error.code } as const;
+  return { ok: true, date: date.parse(data) } as const;
+}

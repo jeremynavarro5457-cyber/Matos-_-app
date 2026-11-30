@@ -128,7 +128,19 @@ Correction (`supabase/migrations/20261127140000_grants.sql`) : on retire tout, p
 - Protection contre les mots de passe compromis désactivée : réglage à activer dans Authentication.
 
 ### Limites connues
-- L'admin peut modifier un prêt librement, y compris sauter des étapes (ex. `demande` → `rendu`). Les transitions seront encadrées en phase 11 (`rendre_pret`) ou par un déclencheur.
+- ~~L'admin peut modifier un prêt librement, y compris sauter des étapes.~~ **Corrigé** : seuls les passages `demande → accepte | refuse`, `accepte → sorti`, `sorti → rendu` sont acceptés (déclencheur `verifier_transition_pret`, migrations 20261130150000 puis 20261130200000).
+
+### Phase 11 : `rendre_pret` et prêts figés
+Fonction `rendre_pret(p_pret_id)` : marque un prêt « rendu » en une seule instruction, réservée aux responsables (rôle revérifié, SECURITY INVOKER donc la RLS s'applique), avec la date du serveur. Elle refuse un prêt qui n'est pas « sorti » (donc aussi un deuxième appel).
+
+Quatre failles trouvées en testant les `UPDATE` (les règles de la demande n'étaient posées qu'à l'insertion), toutes corrigées et retestées :
+
+| # | Attaque | Avant | Après |
+|---|---|---|---|
+| A | Un membre met des dates passées sur sa demande | accepté | refusé (« La date de sortie ne peut pas être dans le passé. ») |
+| B | Un membre déplace sa demande sur un équipement en réparation | accepté | refusé (équipement et emprunteur d'un prêt immuables) |
+| C | Un membre déplace sa demande sur une période déjà prise | accepté | refusé (équipement immuable ; chevauchement revérifié si les dates changent) |
+| D | Le responsable réécrit l'historique d'un prêt rendu ou refusé | accepté | refusé (« Ce prêt est terminé : il ne peut plus être modifié. ») |
 - L'admin ne peut pas modifier le profil d'un autre ni changer son rôle via l'API : la promotion d'un admin se fait par SQL.
 
 ## 6 bis. Stockage des photos (phase 3, étape 3.4)

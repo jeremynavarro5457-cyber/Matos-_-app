@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { aujourdhui } from "@/lib/format";
 import { peutDemanderUnPret, peutGererLesPrets } from "@/lib/permissions";
 import { ACTIONS_PRET, actionPretSchema } from "@/lib/prets";
+import { rendrePret } from "@/lib/rpc";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { demandePretSchema, erreurDates, type DemandePretValues } from "@/lib/validation/pret";
@@ -104,9 +105,26 @@ export async function changerStatutPret(
 
   const { de, vers, fait } = ACTIONS_PRET[act.data];
   const supabase = await createClient();
+
+  // « Rendu » passe par la fonction rendre_pret : une seule instruction, date du serveur, rôle revérifié en base.
+  if (act.data === "rendre") {
+    const rendu = await rendrePret(supabase, id.data);
+    if (!rendu.ok) {
+      if (rendu.code === "P0001") {
+        revalidatePath("/admin/prets");
+        return { error: "Ce prêt n'est plus « sorti » : il a déjà changé de statut. La liste a été rafraîchie." };
+      }
+      return { error: "Impossible de marquer le prêt comme rendu pour le moment. Réessayez dans un instant." };
+    }
+    revalidatePath("/admin/prets");
+    revalidatePath("/");
+    revalidatePath("/equipements");
+    return { ok: true, message: fait };
+  }
+
   const { data, error } = await supabase
     .from("prets")
-    .update(vers === "rendu" ? { statut: vers, date_retour_reelle: aujourdhui() } : { statut: vers })
+    .update({ statut: vers })
     .eq("id", id.data)
     .eq("statut", de)
     .select("id");
