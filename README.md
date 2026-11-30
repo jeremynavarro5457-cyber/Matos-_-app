@@ -6,6 +6,8 @@ Les **membres** consultent le catalogue, voient ce qui est disponible et demande
 
 Projet d'examen final, Alegria Academy.
 
+**En ligne** : https://matos-app.vercel.app
+
 ## Fonctionnalités
 - Connexion, inscription, profil (prénom, nom, avatar)
 - Catalogue filtrable (nom, catégorie, état, disponibilité) et fiche équipement avec notes

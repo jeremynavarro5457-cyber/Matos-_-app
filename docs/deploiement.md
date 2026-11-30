@@ -1,5 +1,7 @@
 # Mise en ligne sur Vercel : checklist (phase 13)
 
+Adresse de production : https://matos-app.vercel.app (déployée le 30/11/2026). Reste à cocher : § 1 (Site URL, mots de passe compromis), § 2 (comptes de démo), § 4 (tests à la main).
+
 À suivre dans l'ordre. Cocher chaque ligne **après l'avoir vérifiée**, pas avant.
 
 ## 0. Avant de déployer (dans le dépôt)

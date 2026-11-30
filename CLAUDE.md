@@ -12,7 +12,7 @@ Les membres consultent le catalogue et demandent un prêt. Le **responsable** va
 - **Tailwind CSS v4** (tokens dans `src/app/globals.css`, bloc `@theme`), **shadcn/ui** (style `base-nova`, composants dans `src/components/ui/`, ils nous appartiennent)
 - **react-hook-form + zod** pour tous les formulaires, **lucide-react** pour les icônes, **sonner** pour les notifications
 - **Supabase** (Postgres, Auth, Storage) via `@supabase/ssr`. Projet `yubvosamkbvxsltfxbkd` (région eu-west-1)
-- Déploiement prévu : Vercel
+- Déploiement : Vercel, production sur https://matos-app.vercel.app (déployé par l'utilisateur le 30/11/2026)
 
 **Next 16 diffère des versions précédentes** (ex. `proxy.ts` remplace `middleware.ts`). Avant d'écrire du code qui en dépend, lire le guide correspondant dans `node_modules/next/dist/docs/`.
 
@@ -116,4 +116,5 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publique du projet>
 - Fait aussi (phase 11) : fonction `rendre_pret` (utilisée par « Marquer rendu »), prêts rendus ou refusés figés, équipement et emprunteur d'un prêt immuables, règles de la demande revérifiées quand ses dates changent (4 failles d'UPDATE corrigées, voir `docs/securite.md`).
 - Fait aussi (phase 12, red team en base) : 37 attaques jouées avec les rôles `anon` et `authenticated` simulés (tableau dans `docs/securite.md` § 7), aucune faille trouvée, rien modifié. Pas encore testé : l'interface dans un navigateur connecté, l'inscription réelle.
 - Fait aussi (phase 14) : `README.md` réécrit, `docs/demo.md` (déroulé de la démo, questions du jury, ce qui est vérifié ou non), `docs/deploiement.md` (checklist Vercel).
-- À venir : projet Vercel (13, à créer par l'utilisateur), réglages Supabase restants (Site URL, mots de passe compromis, comptes de démo), tests navigateur sur l'adresse en ligne.
+- Fait aussi (phase 13) : projet Vercel créé et déployé (https://matos-app.vercel.app). Non vérifié par Claude (hôte bloqué depuis son environnement).
+- À venir : réglages Supabase restants (Site URL, mots de passe compromis, comptes de démo), tests navigateur sur l'adresse en ligne.
