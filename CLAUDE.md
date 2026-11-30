@@ -99,7 +99,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publique du projet>
 ```
 
 ## Comptes de démonstration (base de démo, mot de passe `Matos2026!`)
-`admin@matos.test` (responsable) · `amine@matos.test` · `sara@matos.test` · `lina@matos.test` (membres). À changer ou supprimer avant la mise en ligne finale.
+`admin@matos.test` (responsable) · `laura@matos.test` · `sara@matos.test` · `lina@matos.test` (membres). À changer ou supprimer avant la mise en ligne finale.
 
 ## Façon de travailler
 - Avancer **étape par étape** (plan en phases) et expliquer ce qu'on fait et pourquoi : l'utilisateur est en formation et présentera le projet à un jury.
