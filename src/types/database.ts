@@ -214,6 +214,38 @@ export type Database = {
     }
     Functions: {
       current_user_role: { Args: never; Returns: string }
+      get_disponibilites: {
+        Args: never
+        Returns: {
+          equipement_id: string
+          jusqu_au: string
+          prete: boolean
+        }[]
+      }
+      get_prets_en_retard: {
+        Args: never
+        Returns: {
+          date_retour_prevue: string
+          emprunteur_id: string
+          emprunteur_nom: string
+          emprunteur_prenom: string
+          equipement_id: string
+          equipement_nom: string
+          jours_retard: number
+          pret_id: string
+        }[]
+      }
+      get_stats: {
+        Args: never
+        Returns: {
+          demandes_en_attente: number
+          disponibles: number
+          en_reparation: number
+          en_retard: number
+          pretes: number
+          total: number
+        }[]
+      }
       is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
