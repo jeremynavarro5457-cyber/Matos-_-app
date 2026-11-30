@@ -185,15 +185,44 @@ Un test préalable en SQL pur (droits d'insertion et de lecture sur `storage.obj
 - **Adresses d'images** : contraintes CHECK en base. `profiles.avatar_url` doit pointer vers `avatars/<id du profil>/…` et `equipements.photo_url` vers `equipements/<id de l'équipement>/…` du stockage du projet. Une adresse externe, `javascript:` ou le dossier d'un autre est refusée (23514). Seules les colonnes `prenom`, `nom` et `avatar_url` sont modifiables par un membre.
 - **Affichage** : uniquement via `next/image` (hôte du projet seulement dans `next.config.ts`), après revérification de l'adresse.
 
-## 7. Attaques testées
-*(à remplir en phase 12)*
+## 7. Attaques testées (phase 12)
+
+**Méthode** : chaque attaque est jouée en SQL avec l'identité du rôle Postgres (`anon` ou `authenticated`) et le jeton d'un compte de démo (`request.jwt.claims`), comme le fait l'API Supabase. Chaque cas tourne dans une sous-transaction **annulée** : même une attaque réussie ne modifierait aucune donnée. Contrôle final : 10 prêts, 0 équipement « HACK », 1 seul admin, rien n'a changé.
+Un appel REST réel avec les jetons n'a pas pu être fait depuis l'environnement de test (le proxy remplaçait l'en-tête d'autorisation) ; la méthode SQL donne le même verdict que l'API.
+
+**Résultat : 37 cas, aucune faille trouvée.** Un cas « refusé » est une erreur ou 0 ligne touchée (la RLS filtre en silence).
 
 | Attaque | Résultat | Faille ? | Correction |
 |---|---|---|---|
-| Créer un prêt au nom d'un autre | | | |
-| Le responsable crée un prêt (à son nom) | refusé (RLS), testé en phase 3 | non | rien à corriger |
-| Se passer admin | | | |
-| Modifier un équipement en tant que membre | | | |
+| Visiteur : lire équipements, prêts, profils ; écrire une note ; appeler `get_stats`, `rendre_pret` | `permission denied` partout | non | rien à corriger |
+| Créer un prêt au nom d'un autre | refusé (RLS) | non | rien à corriger |
+| Le responsable crée un prêt (à son nom) | refusé (RLS) | non | rien à corriger |
+| Se passer admin (`update profiles set role`) | `permission denied` (droits par colonne) | non | rien à corriger |
+| Changer son e-mail de profil | `permission denied` | non | rien à corriger |
+| Modifier le profil d'un autre | 0 ligne | non | rien à corriger |
+| Le responsable change le rôle d'un membre via l'API | `permission denied` | non | rien à corriger |
+| Modifier / supprimer un équipement en tant que membre | 0 ligne | non | rien à corriger |
+| Créer un équipement ou une catégorie en tant que membre | refusé (RLS) | non | rien à corriger |
+| S'accepter soi-même sa demande | refusé (RLS) | non | rien à corriger |
+| Se marquer « sorti » | refusé (transition interdite) | non | rien à corriger |
+| Appeler `rendre_pret` en tant que membre | « Accès réservé aux responsables » | non | rien à corriger |
+| Modifier un prêt déjà sorti (membre) | 0 ligne | non | rien à corriger |
+| Réécrire un prêt rendu (responsable) | refusé (prêt figé) | non | rien à corriger |
+| Sauter une étape (demande → sorti, responsable) | refusé (transition interdite) | non | rien à corriger |
+| Déplacer sa demande sur un équipement en réparation | refusé (équipement immuable) | non | rien à corriger |
+| Demander un équipement en réparation | refusé (RLS) | non | rien à corriger |
+| `TRUNCATE prets` (contourne la RLS) | `permission denied` | non | rien à corriger |
+| Écrire une note au nom d'un autre | refusé (RLS) | non | rien à corriger |
+| Modifier les notes des autres (membre) ; supprimer celles d'un membre (responsable) | 0 ligne | non | rien à corriger |
+| Supprimer un équipement ayant des prêts | refusé (clé étrangère) | non | rien à corriger |
+| `avatar_url` vers un site externe ou `javascript:` | refusé (contrainte CHECK) | non | rien à corriger |
+| Lire les prêts d'un autre membre | 0 ligne | non | rien à corriger |
+| Voir qui a un équipement via `get_prets_en_retard` / `get_disponibilites` | un membre sans retard reçoit « aucun » ; `get_disponibilites` ne renvoie ni nom ni identifiant d'emprunteur | non | rien à corriger |
 | Envoyer un fichier dans le dossier d'un autre | refusé (403, testé en 3.4) | non | rien à corriger |
-| Appeler l'API sans être connecté | | | |
-| S'inscrire en envoyant `role: admin` dans les métadonnées | | | |
+| Appeler l'API sans être connecté | refusé (`permission denied`) | non | rien à corriger |
+| S'inscrire en envoyant `role: admin` dans les métadonnées | non exécuté pour de vrai (limite d'envoi d'e-mails) ; code lu : `handle_new_user` ne copie que `prenom` et `nom`, le rôle vient du défaut de la colonne (`user`) | non | rien à corriger |
+
+### Observations (pas des failles)
+- **Un membre peut lire tous les profils** (prénom, nom, e-mail, rôle). C'est prévu par le tableau du § 4, mais cela expose les e-mails entre membres. Pour un vrai déploiement, on pourrait limiter la lecture aux colonnes `id`, `prenom`, `nom`, `avatar_url`.
+- **Protection contre les mots de passe compromis** : toujours à activer dans Authentication avant la mise en ligne.
+- **Non testé dans cette phase** : les Server Actions de bout en bout dans un navigateur connecté, l'inscription réelle (confirmation d'e-mail), les envois de fichiers via l'interface.
