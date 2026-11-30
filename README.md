@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MATOS
 
-## Getting Started
+Application web de **prêt de matériel** pour toute organisation. Scénario de démonstration : le **Club Média** d'une école (caméras, appareils photo, micros, ordinateurs…).
 
-First, run the development server:
+Les **membres** consultent le catalogue, voient ce qui est disponible et demandent un prêt sur des dates précises. Le **responsable** valide ou refuse, marque le matériel « sorti » puis « rendu », et suit les retards. Il gère les prêts, il n'en demande pas.
+
+Projet d'examen final, Alegria Academy.
+
+## Fonctionnalités
+- Connexion, inscription, profil (prénom, nom, avatar)
+- Catalogue filtrable (nom, catégorie, état, disponibilité) et fiche équipement avec notes
+- Demande de prêt avec contrôle des dates et des périodes déjà occupées
+- « Mes prêts » (membre) : suivi des statuts, annulation d'une demande
+- Gestion des prêts (responsable) : valider, refuser, sorti, rendu ; retards mis en évidence
+- Gestion du matériel et des catégories (responsable), photos des équipements
+- Tableau de bord différent selon le rôle
+
+## Technologies
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · react-hook-form + zod · Supabase (Postgres, Auth, Storage) · Vercel.
+
+## Sécurité en bref
+Les droits sont dans la **base de données** (Row Level Security), pas seulement dans l'interface : un membre qui appelle l'API directement obtient les mêmes refus. Le rôle se lit en base, jamais depuis un formulaire. 37 attaques ont été jouées en phase 12 : voir `docs/securite.md`.
+
+## Lancer le projet en local
+Prérequis : Node.js 20 ou plus.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env     # puis renseigner les deux variables ci-dessous
+npm run dev              # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables d'environnement (`.env`, jamais commité) :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Nom | Valeur |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | clé **publique** (publishable). Jamais de clé `service_role`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Autres commandes : `npm run build` (build de production), `npm run lint`.
 
-## Learn More
+## Base de données
+Le schéma, les policies et le stockage sont dans `supabase/migrations/` (source de vérité, à appliquer dans l'ordre des fichiers).
 
-To learn more about Next.js, take a look at the following resources:
+## Comptes de démonstration
+Mot de passe commun : voir `CLAUDE.md`. `admin@matos.test` (responsable), `laura@matos.test`, `sara@matos.test`, `lina@matos.test` (membres). **À changer ou supprimer avant un usage réel.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+| Fichier | Contenu |
+|---|---|
+| `docs/brief.md` | But, utilisateurs, règles de gestion, périmètre, évolutions |
+| `docs/ecrans.md` | Les écrans et les parcours |
+| `docs/securite.md` | Rôles, droits par table, tests de droits, attaques testées |
+| `docs/design-system.md` | Couleurs, statuts, typographie, composants |
+| `docs/test-utilisateur.md` | Test du prototype avec des utilisateurs |
+| `docs/deploiement.md` | Checklist de mise en ligne sur Vercel |
+| `docs/demo.md` | Déroulé de la démonstration devant le jury |
+| `prototype/index.html` | Prototype cliquable de référence |

@@ -12,7 +12,7 @@
 - [ ] **URL Configuration → Site URL** : l'adresse Vercel finale (ex. `https://matos-xxxx.vercel.app`). Sinon les liens des e-mails de confirmation pointent vers `localhost`.
 - [ ] **Redirect URLs** : ajouter la même adresse (et l'adresse des déploiements de prévisualisation si besoin, ex. `https://matos-*-<équipe>.vercel.app/**`).
 - [ ] **Confirmation d'e-mail** (au choix, à décider) :
-  - pour la démo : désactiver « Confirm email » (Sign In / Providers → Email). Plus simple, l'inscription marche tout de suite ;
+  - pour la démo : désactiver « Confirm email » (Sign In / Providers → Email). **Fait le 30/11/2026** ;
   - pour un usage réel : garder la confirmation et configurer un **SMTP** (la limite d'envoi de Supabase bloque l'inscription réelle).
 - [ ] **Mots de passe compromis** : activer « Prevent use of leaked passwords » (avertissement `auth_leaked_password_protection` de l'analyseur ; disponible selon l'offre Supabase).
 - [ ] Longueur minimale du mot de passe cohérente avec `src/lib/validation/auth.ts`.
