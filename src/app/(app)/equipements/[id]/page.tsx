@@ -20,7 +20,7 @@ import {
   tonEtat,
 } from "@/lib/equipements";
 import { aujourdhui, formaterJour, formaterJourLong } from "@/lib/format";
-import { peutDemanderUnPret } from "@/lib/permissions";
+import { peutDemanderUnPret, peutGererLeMateriel } from "@/lib/permissions";
 import { etiquettePret, lireStatut } from "@/lib/prets";
 import { getDisponibilites } from "@/lib/rpc";
 import { createClient } from "@/lib/supabase/server";
@@ -103,6 +103,16 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
               {categorie?.nom ?? "Sans catégorie"}
             </dd>
           </dl>
+          {peutGererLeMateriel(user.role) && (
+            <div className="mt-5">
+              <Link
+                href={`/equipements/${equipement.id}/modifier`}
+                className="inline-flex h-10 items-center rounded-full border-2 border-blue px-5 text-sm font-extrabold hover:bg-blue-d"
+              >
+                Modifier l&apos;équipement
+              </Link>
+            </div>
+          )}
           {peutDemanderUnPret(user.role) && (
             <div className="mt-5">
               {dispo.type === "reparation" ? (

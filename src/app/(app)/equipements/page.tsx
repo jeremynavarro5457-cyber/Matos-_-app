@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FiltresCatalogue } from "@/components/catalogue/filtres-catalogue";
 import { LigneEquipement } from "@/components/catalogue/ligne-equipement";
@@ -7,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCategories, getEquipements } from "@/lib/data/equipements";
 import { calculerDisponibilite, filtresSchema, lireEtat } from "@/lib/equipements";
 import { aujourdhui } from "@/lib/format";
+import { peutGererLeMateriel } from "@/lib/permissions";
 import { getDisponibilites } from "@/lib/rpc";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,6 +53,14 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/equipemen
 
   return (
     <>
+      {peutGererLeMateriel(user.role) && (
+        <Link
+          href="/equipements/nouveau"
+          className="inline-flex h-10 w-max items-center rounded-full border-2 border-primary bg-primary px-5 text-sm font-extrabold text-primary-foreground"
+        >
+          Ajouter un équipement
+        </Link>
+      )}
       <FiltresCatalogue filtres={filtres} categories={categories} />
       <p className="text-sm text-ink-muted" aria-live="polite">
         {lignes.length === 1 ? "1 équipement" : `${lignes.length} équipements`}
