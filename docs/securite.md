@@ -131,6 +131,43 @@ Correction (`supabase/migrations/20261127140000_grants.sql`) : on retire tout, p
 - L'admin peut modifier un prêt librement, y compris sauter des étapes (ex. `demande` → `rendu`). Les transitions seront encadrées en phase 11 (`rendre_pret`) ou par un déclencheur.
 - L'admin ne peut pas modifier le profil d'un autre ni changer son rôle via l'API : la promotion d'un admin se fait par SQL.
 
+## 6 bis. Stockage des photos (phase 3, étape 3.4)
+
+Migration : `supabase/migrations/20261130110000_storage_photos.sql`.
+
+| Bucket | Contenu | Lire | Écrire, remplacer, supprimer |
+|---|---|---|---|
+| `avatars` | Photo de profil | Tout membre connecté | **Chacun uniquement dans son dossier** `<user_id>/…` |
+| `equipements` | Photo du matériel | Tout membre connecté | **Admin uniquement** |
+
+Limites appliquées par Supabase Storage sur les deux buckets : **2 Mo maximum**, types **`image/jpeg`, `image/png`, `image/webp`** uniquement. Le SVG est exclu volontairement : il peut contenir du script.
+
+### Tests réels avec l'API Storage
+Faits avec de vrais jetons de connexion (visiteur, membre Amine, membre Sara, responsable), de vrais fichiers, puis un nettoyage complet (0 fichier restant).
+
+| # | Cas | Attendu | Obtenu |
+|---|---|---|---|
+| 1 | Visiteur envoie un avatar | refusé | 403 (RLS) |
+| 2 | Membre envoie son avatar (PNG de 8×8 px) | accepté | 200 |
+| 3 | **Membre envoie dans le dossier d'un autre** | refusé | 403 (RLS) |
+| 4 | Membre envoie un SVG | refusé | 415 (type non autorisé) |
+| 5 | Membre envoie un fichier de plus de 2 Mo | refusé | 413 (trop gros) |
+| 7 | Membre envoie une photo d'équipement | refusé | 403 (RLS) |
+| 8 | Responsable envoie une photo d'équipement | accepté | 200 |
+| 9 | **Responsable écrit dans le dossier d'un membre** | refusé | 403 (RLS) |
+| 10 | Membre supprime l'avatar d'un autre | refusé | l'API répond 400 et **le fichier existe toujours** |
+| 11 | Membre supprime une photo d'équipement | refusé | l'API répond 400 et **le fichier existe toujours** |
+| 12 | Membre supprime son propre avatar | accepté | 200, fichier supprimé |
+
+Ces tests couvrent aussi l'attaque n° 4 de la phase 12 (« envoyer un fichier dans le dossier d'un autre ») : elle est déjà bloquée.
+
+Un test préalable en SQL pur (droits d'insertion et de lecture sur `storage.objects`, 16 cas) a donné les mêmes résultats. Les suppressions n'y sont pas testables : Supabase interdit les `DELETE` directs sur les tables de stockage. Elles ont donc été vérifiées avec l'API.
+
+### Limites connues (à traiter dans l'app, phase 10)
+- **Le contenu du fichier n'est pas vérifié.** Un fichier texte envoyé avec le type `image/png` est accepté (cas n° 6) : Storage se fie au type annoncé. L'application doit donc contrôler elle-même les premiers octets du fichier (signature PNG, JPEG ou WebP) avant l'envoi, et ne jamais afficher une photo autrement que dans une balise `<img>`.
+- **Les buckets sont publics en lecture** : quiconque connaît l'adresse exacte d'une image peut la voir sans connexion (testé : 200 sans jeton). Il n'y a pas de liste publique des fichiers, seulement l'accès par adresse. C'est acceptable pour des photos de matériel. Pour des avatars, un bucket privé avec adresses signées serait plus protecteur : c'est une évolution possible.
+- Un membre peut garder plusieurs fichiers dans son dossier : l'app écrasera toujours le même nom (`avatar.<ext>`) pour éviter l'accumulation.
+
 ## 7. Attaques testées
 *(à remplir en phase 12)*
 
@@ -140,6 +177,6 @@ Correction (`supabase/migrations/20261127140000_grants.sql`) : on retire tout, p
 | Le responsable crée un prêt (à son nom) | refusé (RLS), testé en phase 3 | non | rien à corriger |
 | Se passer admin | | | |
 | Modifier un équipement en tant que membre | | | |
-| Envoyer un fichier dans le dossier d'un autre | | | |
+| Envoyer un fichier dans le dossier d'un autre | refusé (403, testé en 3.4) | non | rien à corriger |
 | Appeler l'API sans être connecté | | | |
 | S'inscrire en envoyant `role: admin` dans les métadonnées | | | |
