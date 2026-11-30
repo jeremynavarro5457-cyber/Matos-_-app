@@ -4,7 +4,7 @@
 
 ## 0. Avant de déployer (dans le dépôt)
 - [ ] `npm run lint` et `npm run build` passent sur `main` (état au 30/11/2026 : OK).
-- [ ] **Décider du sort de `/design`** (`src/app/(app)/design/page.tsx`) : c'est une page de contrôle du design system, visible de tout membre connecté. La supprimer, ou la réserver au responsable, avant la mise en ligne.
+- [x] Page de contrôle `/design` supprimée (30/11/2026) ; build : 17 pages, OK.
 - [ ] `.env` absent des commits (`git ls-files | grep '^\.env'` ne doit afficher que `.env.example`).
 - [ ] Aucune clé `service_role` / secrète dans le code ni dans l'historique (règle 2 de `CLAUDE.md`).
 
