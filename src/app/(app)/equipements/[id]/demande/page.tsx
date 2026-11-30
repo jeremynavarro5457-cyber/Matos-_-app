@@ -72,6 +72,7 @@ async function Demande({ params }: { params: PageProps<"/equipements/[id]/demand
         <Vignette
           nom={equipement.nom}
           couleur={equipement.categories?.couleur}
+          photoUrl={equipement.photo_url}
           className="size-20 shrink-0 rounded-3xl text-2xl"
         />
         <div>

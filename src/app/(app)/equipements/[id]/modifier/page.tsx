@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
+import { envoyerPhotoEquipement, supprimerPhotoEquipement } from "@/app/actions/photos";
+import { TeleverserImage } from "@/components/televerser-image";
 import { BoutonSupprimerEquipement } from "@/components/equipements/bouton-supprimer";
 import { EquipementForm } from "@/components/equipements/equipement-form";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -68,6 +70,17 @@ async function Contenu({ params }: { params: PageProps<"/equipements/[id]/modifi
             etat: lireEtat(equipement.etat),
             categorieId: equipement.categories?.id ?? "",
           }}
+        />
+      </section>
+      <section aria-labelledby="titre-photo" className="rounded-card bg-surface p-5">
+        <h2 id="titre-photo" className="mb-3 text-lg font-semibold">
+          Photo
+        </h2>
+        <TeleverserImage
+          libelle="Photo de l'équipement"
+          envoyer={envoyerPhotoEquipement.bind(null, equipement.id)}
+          retirer={supprimerPhotoEquipement.bind(null, equipement.id)}
+          aUneImage={Boolean(equipement.photo_url)}
         />
       </section>
       <section aria-labelledby="titre-suppression" className="rounded-card bg-surface p-5">

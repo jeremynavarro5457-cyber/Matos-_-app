@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { deconnexion } from "@/app/actions/auth";
+import { envoyerAvatar, supprimerAvatar } from "@/app/actions/photos";
+import { TeleverserImage } from "@/components/televerser-image";
 import { ProfilForm } from "@/components/profil/profil-form";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,6 +45,18 @@ async function Profil() {
           Mes informations
         </h2>
         <ProfilForm valeurs={{ prenom: user.prenom ?? "", nom: user.nom ?? "" }} />
+      </section>
+
+      <section aria-labelledby="titre-avatar" className="rounded-card bg-surface p-5">
+        <h2 id="titre-avatar" className="mb-4 text-xl font-semibold">
+          Ma photo
+        </h2>
+        <TeleverserImage
+          libelle="Photo de profil"
+          envoyer={envoyerAvatar}
+          retirer={supprimerAvatar}
+          aUneImage={Boolean(user.avatar_url)}
+        />
       </section>
 
       <form action={deconnexion}>

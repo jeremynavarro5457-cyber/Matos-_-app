@@ -166,7 +166,12 @@ Un test préalable en SQL pur (droits d'insertion et de lecture sur `storage.obj
 ### Limites connues (à traiter dans l'app, phase 10)
 - **Le contenu du fichier n'est pas vérifié.** Un fichier texte envoyé avec le type `image/png` est accepté (cas n° 6) : Storage se fie au type annoncé. L'application doit donc contrôler elle-même les premiers octets du fichier (signature PNG, JPEG ou WebP) avant l'envoi, et ne jamais afficher une photo autrement que dans une balise `<img>`.
 - **Les buckets sont publics en lecture** : quiconque connaît l'adresse exacte d'une image peut la voir sans connexion (testé : 200 sans jeton). Il n'y a pas de liste publique des fichiers, seulement l'accès par adresse. C'est acceptable pour des photos de matériel. Pour des avatars, un bucket privé avec adresses signées serait plus protecteur : c'est une évolution possible.
-- Un membre peut garder plusieurs fichiers dans son dossier : l'app écrasera toujours le même nom (`avatar.<ext>`) pour éviter l'accumulation.
+- Un membre peut garder plusieurs fichiers dans son dossier. L'app donne à chaque envoi un nom unique (`<uuid>.<ext>`, ce qui évite les images périmées en cache) et supprime l'ancien fichier une fois le nouveau enregistré.
+
+### Traité en phase 10
+- **Signature du fichier** : l'envoi passe par une Server Action qui lit les premiers octets (PNG, JPEG, WebP) et refuse tout le reste, y compris un SVG ou un texte annoncé comme `image/png`. Le type enregistré est celui détecté, jamais celui du navigateur (`src/lib/fichiers.ts`, testé avec de vrais octets).
+- **Adresses d'images** : contraintes CHECK en base. `profiles.avatar_url` doit pointer vers `avatars/<id du profil>/…` et `equipements.photo_url` vers `equipements/<id de l'équipement>/…` du stockage du projet. Une adresse externe, `javascript:` ou le dossier d'un autre est refusée (23514). Seules les colonnes `prenom`, `nom` et `avatar_url` sont modifiables par un membre.
+- **Affichage** : uniquement via `next/image` (hôte du projet seulement dans `next.config.ts`), après revérification de l'adresse.
 
 ## 7. Attaques testées
 *(à remplir en phase 12)*

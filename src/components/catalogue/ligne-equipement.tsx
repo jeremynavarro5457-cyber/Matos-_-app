@@ -8,6 +8,7 @@ import { Vignette } from "./vignette";
 export type EquipementAffiche = {
   id: string;
   nom: string;
+  photoUrl: string | null;
   etat: Etat;
   categorie: { nom: string; couleur: string } | null;
   dispo: Disponibilite;
@@ -19,7 +20,7 @@ export function LigneEquipement({ e, role }: { e: EquipementAffiche; role: Role 
 
   return (
     <article className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-card bg-surface px-[18px] py-3.5 shadow-row md:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_auto]">
-      <Vignette nom={e.nom} couleur={e.categorie?.couleur} />
+      <Vignette nom={e.nom} couleur={e.categorie?.couleur} photoUrl={e.photoUrl} />
       <div className="min-w-0">
         <h2 className="font-sans text-base font-extrabold">
           <Link href={`/equipements/${e.id}`} className="hover:underline">

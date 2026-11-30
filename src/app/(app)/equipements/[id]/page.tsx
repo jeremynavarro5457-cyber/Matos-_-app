@@ -83,6 +83,7 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
           <Vignette
             nom={equipement.nom}
             couleur={categorie?.couleur}
+            photoUrl={equipement.photo_url}
             className="h-40 w-full rounded-3xl text-5xl"
           />
           <p className="my-4">{equipement.description || "Pas de description."}</p>

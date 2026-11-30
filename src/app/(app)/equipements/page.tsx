@@ -44,6 +44,7 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/equipemen
       return {
         id: e.id,
         nom: e.nom,
+        photoUrl: e.photo_url,
         etat,
         categorie: e.categories ? { nom: e.categories.nom, couleur: e.categories.couleur } : null,
         dispo: calculerDisponibilite(etat, disponibilites.get(e.id), jour),

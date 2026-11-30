@@ -2,11 +2,12 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { deconnexion } from "@/app/actions/auth";
 import { Logo } from "@/components/logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { libelleRole, liensNavigation } from "@/lib/permissions";
+import { urlImageSure } from "@/lib/photos";
 import { NavLinks } from "./nav-links";
 
 const CLASSES_PANNEAU =
@@ -32,6 +33,9 @@ export async function Sidebar() {
       <div className="flex flex-col gap-3 border-t-2 border-line pt-4">
         <div className="flex items-center gap-3">
           <Avatar size="lg">
+            {urlImageSure(user.avatar_url, "avatars") && (
+              <AvatarImage src={urlImageSure(user.avatar_url, "avatars")!} alt="" />
+            )}
             <AvatarFallback className="bg-surface-2 font-heading font-semibold text-ink">
               {initiales}
             </AvatarFallback>
