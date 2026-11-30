@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +14,7 @@ export type Utilisateur = Pick<
  * Utilisateur connecté, avec son rôle lu EN BASE (profiles.role).
  * Le rôle ne vient jamais des métadonnées du jeton ni d'un formulaire.
  */
-export async function getCurrentUser(): Promise<Utilisateur> {
+export const getCurrentUser = cache(async (): Promise<Utilisateur> => {
   // La session dépend de l'heure (expiration du jeton) : on demande à Next de ne pas pré-calculer cette partie.
   await connection();
   const supabase = await createClient();
@@ -29,4 +30,4 @@ export async function getCurrentUser(): Promise<Utilisateur> {
   if (!profil) redirect("/login");
 
   return { ...profil, role: profil.role === "admin" ? "admin" : "user" };
-}
+});
