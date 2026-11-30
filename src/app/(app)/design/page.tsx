@@ -48,7 +48,7 @@ const SURFACES = [
 
 export default function DesignPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 py-6">
       <header className="flex flex-col gap-2">
         <Logo className="text-5xl" />
         <p className="text-ink-muted">
@@ -156,6 +156,6 @@ export default function DesignPage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
