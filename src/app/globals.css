@@ -2,43 +2,173 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * MATOS : tokens du design system (docs/design-system.md).
+ * Thème bleu nuit uniquement : les valeurs sont définies sur :root et <html> porte la classe "dark"
+ * pour que les variantes dark: des composants shadcn s'appliquent.
+ */
 @custom-variant dark (&:is(.dark *));
 
+/* ------------------------------------------------------------------ */
+/* 1. Valeurs (source de vérité)                                      */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --app: #12172f;
+  --panel: #1a2040;
+  --surface: #232a52;
+  --surface-2: #2b3361;
+  --line: #38427c; /* décoratif uniquement */
+  --line-strong: #6e7bc0; /* bordures de champs (3:1 minimum) */
+
+  /* Texte */
+  --ink: #f2f4ff;
+  --ink-muted: #a5add8;
+  --ink-on-accent: #0e1330;
+
+  /* Accents */
+  --blue: #4b7bff;
+  --blue-d: #3560e6;
+  --violet: #7b4dff;
+  --violet-d: #6339e6;
+  --coral: #f5506a;
+  --coral-d: #d92b45;
+  --green: #3ddc97;
+  --orange: #ff9a55;
+
+  /* Statuts de prêt */
+  --status-demande: #b49aff;
+  --status-accepte: #86a8ff;
+  --status-sorti: #ffb36b;
+  --status-rendu: #9aa4d6;
+  --status-refuse: #ff7b8e;
+  --status-retard: #ff7b8e;
+
+  /* Disponibilité et état du matériel */
+  --status-dispo: #3ddc97;
+  --etat-neuf: #3ddc97;
+  --etat-bon: #86a8ff;
+  --etat-use: #ffb36b;
+  --etat-reparation: #9aa4d6;
+
+  /* Arrondis (signature du style : très marqués) */
+  --radius: 1.125rem; /* 18 px : vignette */
+  --radius-panel: 1.75rem; /* 28 px */
+  --radius-tile: 1.875rem; /* 30 px */
+  --radius-card: 1.625rem; /* 26 px */
+
+  /* Correspondance avec les variables sémantiques de shadcn/ui */
+  --background: var(--app);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--blue);
+  --primary-foreground: var(--ink-on-accent);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--status-refuse);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: #ffffff;
+  --chart-1: var(--blue);
+  --chart-2: var(--violet);
+  --chart-3: var(--coral);
+  --chart-4: var(--green);
+  --chart-5: var(--orange);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--blue);
+  --sidebar-primary-foreground: var(--ink-on-accent);
+  --sidebar-accent: var(--surface-2);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Exposition à Tailwind (classes bg-panel, text-ink-muted, …)      */
+/* ------------------------------------------------------------------ */
 @theme inline {
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-heading: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Surfaces et texte du design system */
+  --color-app: var(--app);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-accent: var(--ink-on-accent);
+
+  /* Accents */
+  --color-blue: var(--blue);
+  --color-blue-d: var(--blue-d);
+  --color-violet: var(--violet);
+  --color-violet-d: var(--violet-d);
+  --color-coral: var(--coral);
+  --color-coral-d: var(--coral-d);
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+
+  /* Statuts */
+  --color-status-demande: var(--status-demande);
+  --color-status-accepte: var(--status-accepte);
+  --color-status-sorti: var(--status-sorti);
+  --color-status-rendu: var(--status-rendu);
+  --color-status-refuse: var(--status-refuse);
+  --color-status-retard: var(--status-retard);
+  --color-status-dispo: var(--status-dispo);
+  --color-etat-neuf: var(--etat-neuf);
+  --color-etat-bon: var(--etat-bon);
+  --color-etat-use: var(--etat-use);
+  --color-etat-reparation: var(--etat-reparation);
+
+  /* Sémantique shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Arrondis */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,85 +176,110 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-panel: var(--radius-panel);
+  --radius-tile: var(--radius-tile);
+  --radius-card: var(--radius-card);
+
+  /* Ombres du design system */
+  --shadow-tile: 0 18px 30px -14px rgb(0 0 0 / 0.55);
+  --shadow-row: 0 10px 20px -14px rgb(0 0 0 / 0.6);
+  --shadow-press: 0 5px 0 #20409b;
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
+/* ------------------------------------------------------------------ */
+/* 3. Base                                                            */
+/* ------------------------------------------------------------------ */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground text-[0.9375rem] leading-[1.45];
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  :focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Signatures visuelles                                            */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Logo MATOS en relief : extrusion empilée, reflet et ombre portée (CSS pur, net partout) */
+  .logo-relief {
+    font-family: var(--font-fredoka), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: #b9ccff;
+    text-shadow:
+      -1px -1px 0 #eaf0ff,
+      1px 1px 0 #6e8ef5,
+      2px 2px 0 #6384f0,
+      3px 3px 0 #587aea,
+      4px 4px 0 #4d70e3,
+      5px 5px 0 #4366db,
+      6px 6px 0 #3a5cd2,
+      8px 12px 14px rgb(5 8 25 / 0.55);
+  }
+
+  /* Grand chiffre en relief des tuiles : --x1 et --x2 donnent les deux tons de l'extrusion */
+  .numero-relief {
+    font-family: var(--font-fredoka), system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.96);
+    transform: rotate(-6deg);
+    transform-origin: left bottom;
+    text-shadow:
+      1px 1px 0 var(--x1),
+      2px 2px 0 var(--x1),
+      3px 3px 0 var(--x1),
+      4px 4px 0 var(--x1),
+      5px 5px 0 var(--x2),
+      6px 6px 0 var(--x2),
+      7px 7px 0 var(--x2),
+      8px 8px 0 var(--x2),
+      12px 18px 22px rgb(0 0 0 / 0.35);
+  }
+
+  /* Dégradés des tuiles : le texte se place dans la partie foncée (bas) pour le contraste */
+  .tuile-bleue {
+    --x1: #2347c2;
+    --x2: #1b3aa3;
+    background: linear-gradient(160deg, #5a88ff 0%, var(--blue-d) 60%);
+  }
+  .tuile-violette {
+    --x1: #4a26b8;
+    --x2: #3a1c98;
+    background: linear-gradient(160deg, #8d63ff 0%, var(--violet-d) 60%);
+  }
+  .tuile-corail {
+    --x1: #9e1730;
+    --x2: #7e0f25;
+    background: linear-gradient(160deg, #f5506a 0%, var(--coral-d) 62%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Accessibilité : pas d'animation si l'utilisateur la refuse       */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
