@@ -116,5 +116,5 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publique du projet>
 - Fait aussi (phase 11) : fonction `rendre_pret` (utilisée par « Marquer rendu »), prêts rendus ou refusés figés, équipement et emprunteur d'un prêt immuables, règles de la demande revérifiées quand ses dates changent (4 failles d'UPDATE corrigées, voir `docs/securite.md`).
 - Fait aussi (phase 12, red team en base) : 37 attaques jouées avec les rôles `anon` et `authenticated` simulés (tableau dans `docs/securite.md` § 7), aucune faille trouvée, rien modifié. Pas encore testé : l'interface dans un navigateur connecté, l'inscription réelle.
 - Fait aussi (phase 14) : `README.md` réécrit, `docs/demo.md` (déroulé de la démo, questions du jury, ce qui est vérifié ou non), `docs/deploiement.md` (checklist Vercel).
-- Fait aussi (phase 13) : projet Vercel créé et déployé (https://matos-app.vercel.app). Non vérifié par Claude (hôte bloqué depuis son environnement).
-- À venir : réglages Supabase restants (Site URL, mots de passe compromis, comptes de démo), tests navigateur sur l'adresse en ligne.
+- Fait aussi (phase 13) : projet Vercel créé et déployé (https://matos-app.vercel.app). Tests à la main sur l'adresse en ligne faits par l'utilisateur le 30/11/2026 (redirection visiteur, connexion, inscription, parcours) : tout fonctionne, d'après l'utilisateur. Non revérifiés par Claude (hôte bloqué depuis son environnement).
+- À venir : réglages Supabase à confirmer (Site URL, mots de passe compromis, comptes de démo), répétition de la démo (`docs/demo.md`).

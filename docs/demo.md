@@ -51,8 +51,6 @@ Message clé : **« cacher un bouton ne protège rien, c'est la base qui décide
 | Stockage (droits, taille, type) | tests avec l'API Storage et de vrais jetons (phase 3) |
 | Build et lint | `npm run build` et `npm run lint` passent (17 pages) |
 
-| **Pas encore vérifié** | À faire avant le jury |
+| **Reste à vérifier** | À faire avant le jury |
 |---|---|
-| Parcours complet dans un navigateur connecté (membre et responsable) | Le faire une fois sur l'adresse en ligne, cases de `docs/deploiement.md` § 4 |
-| Envoi de photos et d'avatars via l'interface | idem |
-| Inscription réelle d'un nouveau compte | idem (« Confirm email » désactivé : l'inscription doit ouvrir la session tout de suite) |
+| Rien de bloquant | Les tests à la main sur l'adresse en ligne (parcours membre et responsable, photos, inscription) ont été faits par l'utilisateur le 30/11/2026 : tout fonctionne. Claude ne les a pas refaits lui-même. |
