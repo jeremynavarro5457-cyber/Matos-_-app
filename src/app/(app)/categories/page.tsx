@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCategoriesAvecTotal } from "@/lib/data/equipements";
 import { couleurSure } from "@/lib/equipements";
 import { pluriel } from "@/lib/format";
+import { peutGererLeMateriel } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Catégories" };
@@ -22,29 +23,43 @@ export default function CategoriesPage() {
 }
 
 async function Categories() {
-  await getCurrentUser(); // session vérifiée au niveau de la page aussi (le proxy n'est qu'un premier filtre)
+  const user = await getCurrentUser(); // session vérifiée au niveau de la page aussi (le proxy n'est qu'un premier filtre)
+  const estAdmin = peutGererLeMateriel(user.role);
   const supabase = await createClient();
   const categories = await getCategoriesAvecTotal(supabase);
 
+  const ajouter = estAdmin && (
+    <Link
+      href="/categories/nouveau"
+      className="inline-flex h-10 w-max items-center rounded-full border-2 border-primary bg-primary px-5 text-sm font-extrabold text-primary-foreground"
+    >
+      Ajouter une catégorie
+    </Link>
+  );
+
   if (categories.length === 0) {
     return (
-      <div className="rounded-card bg-surface p-8 text-center text-ink-muted">
-        Aucune catégorie pour l&apos;instant.
-      </div>
+      <>
+        {ajouter}
+        <div className="rounded-card bg-surface p-8 text-center text-ink-muted">
+          Aucune catégorie pour l&apos;instant.
+        </div>
+      </>
     );
   }
 
   return (
     <>
+      {ajouter}
       <p className="text-ink-muted">Choisissez une catégorie pour voir son matériel dans le catalogue.</p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {categories.map((c) => {
           const couleur = couleurSure(c.couleur);
           return (
-            <li key={c.id}>
+            <li key={c.id} className="flex flex-col gap-2">
               <Link
                 href={`/equipements?categorie=${c.id}`}
-                className="flex h-full flex-col gap-2 rounded-card bg-surface p-5 shadow-row transition-transform hover:-translate-y-1"
+                className="flex flex-1 flex-col gap-2 rounded-card bg-surface p-5 shadow-row transition-transform hover:-translate-y-1"
               >
                 <span className="flex items-center gap-3">
                   <span
@@ -59,6 +74,15 @@ async function Categories() {
                   {pluriel(c.total, "équipement")}
                 </span>
               </Link>
+              {estAdmin && (
+                <Link
+                  href={`/categories/${c.id}/modifier`}
+                  aria-label={`Modifier la catégorie ${c.nom}`}
+                  className="w-max px-2 text-sm font-extrabold text-status-accepte hover:underline"
+                >
+                  Modifier
+                </Link>
+              )}
             </li>
           );
         })}
