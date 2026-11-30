@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { aujourdhui } from "@/lib/format";
 import { peutDemanderUnPret } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { z } from "zod";
 import { demandePretSchema, erreurDates, type DemandePretValues } from "@/lib/validation/pret";
 
 export type ResultatAction = { error: string };
@@ -49,4 +50,37 @@ export async function demanderPret(values: DemandePretValues): Promise<ResultatA
   revalidatePath("/prets");
   revalidatePath("/");
   redirect("/prets");
+}
+
+/**
+ * Annuler sa demande (tant qu'elle est au statut « demande »).
+ * Même sans cette vérification, la RLS refuse de supprimer le prêt d'un autre ou un prêt déjà accepté.
+ */
+export async function annulerDemande(pretId: string): Promise<ResultatAction | { ok: true }> {
+  const id = z.guid().safeParse(pretId);
+  if (!id.success) return { error: "Cette demande est introuvable." };
+
+  const user = await getCurrentUser();
+  if (!peutDemanderUnPret(user.role)) {
+    return { error: "Le responsable n'a pas de demande à annuler." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("prets")
+    .delete()
+    .eq("id", id.data)
+    .eq("emprunteur_id", user.id)
+    .eq("statut", "demande")
+    .select("id");
+
+  if (error) return { error: "Impossible d'annuler la demande pour le moment. Réessayez dans un instant." };
+  if (data.length === 0) {
+    revalidatePath("/prets");
+    return { error: "Cette demande ne peut plus être annulée : le responsable l'a déjà traitée." };
+  }
+
+  revalidatePath("/prets");
+  revalidatePath("/");
+  return { ok: true };
 }

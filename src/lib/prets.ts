@@ -40,3 +40,34 @@ export function etiquettePret(
       return { tone: "refuse", label: "Refusé" };
   }
 }
+
+/** Filtres de « Mes prêts » lus dans l'adresse (?statut=…). « retard » n'est pas stocké : il se calcule. */
+export const FILTRES_PRETS = ["demande", "accepte", "sorti", "retard", "rendu", "refuse"] as const;
+export type FiltrePret = (typeof FILTRES_PRETS)[number];
+
+export const LIBELLE_FILTRE_PRET: Record<FiltrePret, string> = {
+  demande: "Demandes envoyées",
+  accepte: "Acceptés",
+  sorti: "Sortis",
+  retard: "En retard",
+  rendu: "Rendus",
+  refuse: "Refusés",
+};
+
+export const filtrePretSchema = z.object({
+  statut: z.preprocess(
+    (v) => (Array.isArray(v) ? v[0] : v),
+    z.enum(FILTRES_PRETS).optional().catch(undefined),
+  ),
+});
+
+export function correspondAuFiltre(
+  filtre: FiltrePret | undefined,
+  statut: string,
+  dateRetourPrevue: string,
+  aujourdhui: string,
+) {
+  if (!filtre) return true;
+  if (filtre === "retard") return statut === "sorti" && dateRetourPrevue < aujourdhui;
+  return statut === filtre;
+}

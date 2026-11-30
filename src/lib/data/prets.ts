@@ -28,3 +28,14 @@ export async function getDemandesEnAttente(supabase: Client) {
   if (error) throw new Error("Impossible de charger les demandes.");
   return data;
 }
+
+/** Tous les prêts d'un membre, les plus récents d'abord. La RLS ne lui montre de toute façon que les siens. */
+export async function getMesPrets(supabase: Client, userId: string) {
+  const { data, error } = await supabase
+    .from("prets")
+    .select("id, statut, date_sortie, date_retour_prevue, equipement:equipements(id, nom)")
+    .eq("emprunteur_id", userId)
+    .order("date_sortie", { ascending: false });
+  if (error) throw new Error("Impossible de charger vos prêts.");
+  return data;
+}

@@ -11,6 +11,7 @@ export function LignePret({
   dateSortie,
   dateRetourPrevue,
   aujourdhui,
+  action,
 }: {
   equipement: { id: string; nom: string } | null;
   emprunteur?: string;
@@ -18,6 +19,7 @@ export function LignePret({
   dateSortie: string;
   dateRetourPrevue: string;
   aujourdhui: string;
+  action?: React.ReactNode;
 }) {
   const s = lireStatut(statut);
   const etiquette = s ? etiquettePret(s, dateSortie, dateRetourPrevue, aujourdhui) : null;
@@ -38,7 +40,10 @@ export function LignePret({
           {formaterJour(dateSortie)} → {formaterJour(dateRetourPrevue)}
         </p>
       </div>
-      {etiquette && <StatusPill tone={etiquette.tone}>{etiquette.label}</StatusPill>}
+      <div className="flex flex-wrap items-center gap-3">
+        {etiquette && <StatusPill tone={etiquette.tone}>{etiquette.label}</StatusPill>}
+        {action}
+      </div>
     </li>
   );
 }
