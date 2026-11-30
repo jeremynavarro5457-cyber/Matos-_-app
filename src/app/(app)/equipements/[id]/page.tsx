@@ -45,7 +45,7 @@ export default function FichePage({ params }: PageProps<"/equipements/[id]">) {
 
 async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["params"] }) {
   // Un identifiant qui n'est pas un UUID ne peut correspondre à rien : page introuvable.
-  const id = z.uuid().safeParse((await params).id);
+  const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
 
   const user = await getCurrentUser();

@@ -13,16 +13,16 @@ type Client = SupabaseClient<Database>;
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const disponibiliteSchema = z.object({
-  equipement_id: z.uuid(),
+  equipement_id: z.guid(),
   prete: z.boolean(),
   jusqu_au: date.nullable(),
 });
 
 const retardSchema = z.object({
-  pret_id: z.uuid(),
-  equipement_id: z.uuid(),
+  pret_id: z.guid(),
+  equipement_id: z.guid(),
   equipement_nom: z.string(),
-  emprunteur_id: z.uuid(),
+  emprunteur_id: z.guid(),
   emprunteur_prenom: z.string().nullable(),
   emprunteur_nom: z.string().nullable(),
   date_retour_prevue: date,

@@ -60,7 +60,7 @@ export const couleurSure = (c: string) => {
 const premiere = (v: unknown) => (Array.isArray(v) ? v[0] : v);
 export const filtresSchema = z.object({
   q: z.preprocess(premiere, z.string().trim().max(80).optional().catch(undefined)),
-  categorie: z.preprocess(premiere, z.uuid().optional().catch(undefined)),
+  categorie: z.preprocess(premiere, z.guid().optional().catch(undefined)),
   etat: z.preprocess(premiere, z.enum(ETATS).optional().catch(undefined)),
   dispo: z.preprocess(premiere, z.literal("1").optional().catch(undefined)),
 });

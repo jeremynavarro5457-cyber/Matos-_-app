@@ -9,3 +9,7 @@ export const formaterJourLong = (iso: string) => jourLong.format(enDate(iso));
 
 /** Date du jour au format AAAA-MM-JJ (jour UTC). À appeler seulement à la requête, jamais au chargement du module. */
 export const aujourdhui = () => new Date().toISOString().slice(0, 10);
+
+/** « 1 équipement » / « 3 équipements » */
+export const pluriel = (n: number, singulier: string, plur = `${singulier}s`) =>
+  `${n} ${n > 1 ? plur : singulier}`;

@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import type { Filtres } from "@/lib/equipements";
+import { getDisponibilites } from "@/lib/rpc";
 
 type Client = SupabaseClient<Database>;
 
@@ -17,6 +18,22 @@ export async function getCategories(supabase: Client) {
     .order("nom");
   if (error) throw new Error("Impossible de charger les catégories.");
   return data;
+}
+
+/** Catégories avec leur nombre d'équipements. */
+export async function getCategoriesAvecTotal(supabase: Client) {
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, nom, couleur, description, equipements(count)")
+    .order("nom");
+  if (error) throw new Error("Impossible de charger les catégories.");
+  return data.map((c) => ({
+    id: c.id,
+    nom: c.nom,
+    couleur: c.couleur,
+    description: c.description,
+    total: c.equipements[0]?.count ?? 0,
+  }));
 }
 
 export async function getEquipements(supabase: Client, filtres: Filtres) {
@@ -72,4 +89,14 @@ export async function getNotes(supabase: Client, equipementId: string) {
     .order("created_at", { ascending: false });
   if (error) throw new Error("Impossible de charger les notes.");
   return data;
+}
+
+/** Équipements empruntables tout de suite : ni en réparation, ni prêtés (voir get_disponibilites). */
+export async function getNombreDisponibles(supabase: Client) {
+  const [{ data, error }, dispos] = await Promise.all([
+    supabase.from("equipements").select("id, etat"),
+    getDisponibilites(supabase),
+  ]);
+  if (error) throw new Error("Impossible de compter le matériel disponible.");
+  return data.filter((e) => e.etat !== "en_reparation" && !dispos.get(e.id)?.prete).length;
 }
