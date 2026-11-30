@@ -7,6 +7,8 @@ import { PastilleDisponibilite } from "@/components/catalogue/pastille-disponibi
 import { Vignette } from "@/components/catalogue/vignette";
 import { StatusPill } from "@/components/status-pill";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ActionsNote } from "@/components/notes/actions-note";
+import { FormulaireNote } from "@/components/notes/formulaire-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { getEquipement, getHistoriquePrets, getNotes } from "@/lib/data/equipements";
@@ -153,6 +155,7 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
           <h2 id="titre-notes" className="mb-3 text-xl font-semibold">
             Notes
           </h2>
+          <FormulaireNote equipementId={equipement.id} />
           {notes.length === 0 ? (
             <p className="text-ink-muted">Aucune note pour l&apos;instant.</p>
           ) : (
@@ -173,7 +176,8 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
                           {formaterJourLong(n.created_at.slice(0, 10))}
                         </time>
                       </p>
-                      <p className="break-words">{n.contenu}</p>
+                      <p className="break-words whitespace-pre-line">{n.contenu}</p>
+                      {n.auteur_id === user.id && <ActionsNote noteId={n.id} contenu={n.contenu} />}
                     </div>
                   </li>
                 );

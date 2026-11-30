@@ -84,7 +84,7 @@ export async function getHistoriquePrets(supabase: Client, equipementId: string,
 export async function getNotes(supabase: Client, equipementId: string) {
   const { data, error } = await supabase
     .from("notes")
-    .select("id, contenu, created_at, auteur:profiles!notes_auteur_id_fkey(prenom, nom)")
+    .select("id, contenu, created_at, auteur_id, auteur:profiles!notes_auteur_id_fkey(prenom, nom)")
     .eq("equipement_id", equipementId)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Impossible de charger les notes.");
