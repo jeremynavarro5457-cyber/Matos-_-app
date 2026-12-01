@@ -23,6 +23,9 @@ Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · s
 ## Sécurité en bref
 Les droits sont dans la **base de données** (Row Level Security), pas seulement dans l'interface : un membre qui appelle l'API directement obtient les mêmes refus. Le rôle se lit en base, jamais depuis un formulaire. 37 attaques ont été jouées en phase 12 : voir `docs/securite.md`.
 
+## Modèle de données
+Diagramme des 5 tables et de leurs liens : [`docs/diagramme-donnees.md`](docs/diagramme-donnees.md) (affiché directement par GitHub).
+
 ## Lancer le projet en local
 Prérequis : Node.js 20 ou plus.
 
