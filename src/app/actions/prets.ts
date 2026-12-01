@@ -122,6 +122,28 @@ export async function changerStatutPret(
     return { ok: true, message: fait };
   }
 
+  // Valider une demande refuse automatiquement (déclencheur en base) les autres demandes qui
+  // chevauchent la même période : on les compte avant pour pouvoir l'annoncer au responsable.
+  let autresDemandes = 0;
+  if (act.data === "valider") {
+    const { data: pret } = await supabase
+      .from("prets")
+      .select("equipement_id, date_sortie, date_retour_prevue")
+      .eq("id", id.data)
+      .maybeSingle();
+    if (pret) {
+      const { count } = await supabase
+        .from("prets")
+        .select("id", { count: "exact", head: true })
+        .eq("equipement_id", pret.equipement_id)
+        .eq("statut", "demande")
+        .neq("id", id.data)
+        .lte("date_sortie", pret.date_retour_prevue)
+        .gte("date_retour_prevue", pret.date_sortie);
+      autresDemandes = count ?? 0;
+    }
+  }
+
   const { data, error } = await supabase
     .from("prets")
     .update({ statut: vers })
@@ -144,6 +166,11 @@ export async function changerStatutPret(
 
   revalidatePath("/admin/prets");
   revalidatePath("/");
-  revalidatePath("/equipements");
-  return { ok: true, message: fait };
+  revalidatePath("/equipements", "layout");
+  revalidatePath("/prets");
+  const suite =
+    autresDemandes > 0
+      ? ` ${autresDemandes === 1 ? "1 autre demande" : `${autresDemandes} autres demandes`} sur la même période ${autresDemandes === 1 ? "a été refusée" : "ont été refusées"} automatiquement.`
+      : "";
+  return { ok: true, message: fait + suite };
 }

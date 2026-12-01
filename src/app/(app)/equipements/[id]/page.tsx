@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { PastilleDisponibilite } from "@/components/catalogue/pastille-disponibilite";
 import { Vignette } from "@/components/catalogue/vignette";
 import { StatusPill } from "@/components/status-pill";
+import { BoutonsGestion } from "@/components/prets/boutons-gestion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ActionsNote } from "@/components/notes/actions-note";
 import { FormulaireNote } from "@/components/notes/formulaire-note";
@@ -154,7 +155,11 @@ async function Fiche({ params }: { params: PageProps<"/equipements/[id]">["param
                         {formaterJour(p.date_sortie)} → {formaterJour(p.date_retour_prevue)}
                       </p>
                     </div>
-                    {etiquette && <StatusPill tone={etiquette.tone}>{etiquette.label}</StatusPill>}
+                    {estAdmin && p.statut === "demande" ? (
+                      <BoutonsGestion pretId={p.id} statut={p.statut} equipement={equipement.nom} />
+                    ) : (
+                      etiquette && <StatusPill tone={etiquette.tone}>{etiquette.label}</StatusPill>
+                    )}
                   </li>
                 );
               })}
