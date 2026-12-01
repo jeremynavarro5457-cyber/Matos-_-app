@@ -5,6 +5,7 @@ import { getDemandesEnAttente } from "@/lib/data/prets";
 import { pluriel } from "@/lib/format";
 import { getPretsEnRetard, getStats } from "@/lib/rpc";
 import { EtatVide, LignePret } from "./ligne-pret";
+import { ListeDefilante } from "./liste-defilante";
 import { Tuile } from "./tuile";
 
 const nomComplet = (p: { prenom: string | null; nom: string | null } | null) =>
@@ -65,7 +66,7 @@ export async function DashboardAdmin({ aujourdhui }: { aujourdhui: string }) {
         {demandes.length === 0 ? (
           <EtatVide>Aucune demande en attente. Tout est à jour.</EtatVide>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ListeDefilante nom="Demandes à valider" total={demandes.length}>
             {demandes.map((d) => (
               <LignePret
                 key={d.id}
@@ -77,7 +78,7 @@ export async function DashboardAdmin({ aujourdhui }: { aujourdhui: string }) {
                 aujourdhui={aujourdhui}
               />
             ))}
-          </ul>
+          </ListeDefilante>
         )}
       </section>
 
@@ -88,7 +89,7 @@ export async function DashboardAdmin({ aujourdhui }: { aujourdhui: string }) {
         {retards.length === 0 ? (
           <EtatVide>Aucun prêt en retard.</EtatVide>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ListeDefilante nom="Prêts en retard" total={retards.length}>
             {retards.map((r) => (
               <li
                 key={r.pret_id}
@@ -107,7 +108,7 @@ export async function DashboardAdmin({ aujourdhui }: { aujourdhui: string }) {
                 <StatusPill tone="retard">En retard · {pluriel(r.jours_retard, "jour")}</StatusPill>
               </li>
             ))}
-          </ul>
+          </ListeDefilante>
         )}
       </section>
     </>

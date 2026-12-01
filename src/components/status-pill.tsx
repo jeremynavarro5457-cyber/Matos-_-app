@@ -6,17 +6,17 @@ import { cn } from "@/lib/utils";
  * Les classes sont écrites en toutes lettres pour que Tailwind les détecte.
  */
 const TONES = {
-  demande: "border-status-demande text-status-demande",
-  accepte: "border-status-accepte text-status-accepte",
-  sorti: "border-status-sorti text-status-sorti",
-  rendu: "border-status-rendu text-status-rendu",
-  refuse: "border-status-refuse text-status-refuse",
-  retard: "border-status-retard text-status-retard",
-  dispo: "border-status-dispo text-status-dispo",
-  neuf: "border-etat-neuf text-etat-neuf",
-  bon: "border-etat-bon text-etat-bon",
-  use: "border-etat-use text-etat-use",
-  reparation: "border-etat-reparation text-etat-reparation",
+  demande: "text-status-demande",
+  accepte: "text-status-accepte",
+  sorti: "text-status-sorti",
+  rendu: "text-status-rendu",
+  refuse: "text-status-refuse",
+  retard: "text-status-retard",
+  dispo: "text-status-dispo",
+  neuf: "text-etat-neuf",
+  bon: "text-etat-bon",
+  use: "text-etat-use",
+  reparation: "text-etat-reparation",
 } as const;
 
 export type StatusTone = keyof typeof TONES;
@@ -33,7 +33,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex w-max max-w-full items-center gap-2 rounded-full border-2 px-3 py-1 text-[0.84rem] font-extrabold",
+        "inline-flex w-max max-w-full items-center gap-2 rounded-full bg-current/12 px-3 py-1 text-[0.84rem] font-extrabold",
         TONES[tone],
         className,
       )}

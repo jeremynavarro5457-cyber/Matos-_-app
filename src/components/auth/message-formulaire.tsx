@@ -8,12 +8,12 @@ export function MessageFormulaire({
 }) {
   const couleur =
     type === "erreur"
-      ? "border-status-refuse text-status-refuse"
-      : "border-green text-green";
+      ? "text-status-refuse"
+      : "text-green";
   return (
     <p
       role={type === "erreur" ? "alert" : "status"}
-      className={`rounded-3xl border-2 bg-surface px-4 py-3 text-sm font-bold ${couleur}`}
+      className={`rounded-3xl bg-surface px-4 py-3 text-sm font-bold ${couleur}`}
     >
       {children}
     </p>

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { FormulaireFiltres } from "@/components/formulaire-filtres";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ETATS, LIBELLE_ETAT, type Filtres } from "@/lib/equipements";
 
 /**
- * Formulaire de filtres : un simple <form method="get">, sans JavaScript.
+ * Formulaire de filtres : s'applique tout seul au changement (voir FormulaireFiltres).
  * Les filtres vivent dans l'adresse (?q=…&categorie=…), donc la page se partage et se recharge.
  */
 export function FiltresCatalogue({
@@ -19,7 +19,7 @@ export function FiltresCatalogue({
   const actifs = Boolean(filtres.q || filtres.categorie || filtres.etat || filtres.dispo);
 
   return (
-    <form method="get" role="search" className="flex flex-wrap items-center gap-3">
+    <FormulaireFiltres method="get" role="search" className="flex flex-wrap items-center gap-3">
       <div className="relative min-w-[220px] flex-1">
         <label htmlFor="f-q" className="sr-only">
           Rechercher un équipement
@@ -76,15 +76,11 @@ export function FiltresCatalogue({
           Disponible seulement
         </span>
       </label>
-
-      <Button type="submit" variant="outline">
-        Filtrer
-      </Button>
       {actifs && (
         <Link href="/equipements" className="text-sm font-extrabold text-status-accepte underline underline-offset-4">
           Réinitialiser
         </Link>
       )}
-    </form>
+    </FormulaireFiltres>
   );
 }

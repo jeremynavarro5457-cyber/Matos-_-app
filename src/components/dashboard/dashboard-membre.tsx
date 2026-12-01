@@ -5,6 +5,7 @@ import { getMesPretsEnCours } from "@/lib/data/prets";
 import { formaterJourLong, pluriel } from "@/lib/format";
 import { getPretsEnRetard } from "@/lib/rpc";
 import { EtatVide, LignePret } from "./ligne-pret";
+import { ListeDefilante } from "./liste-defilante";
 import { Tuile } from "./tuile";
 
 /** Tableau de bord d'un membre : ses prêts en cours et le prochain retour à faire. */
@@ -78,7 +79,7 @@ export async function DashboardMembre({ userId, aujourdhui }: { userId: string; 
         ) : (
           <>
             <p className="text-sm text-ink-muted">{pluriel(prets.length, "prêt")} (demandes comprises)</p>
-            <ul className="flex flex-col gap-3">
+            <ListeDefilante nom="Mes prêts en cours" total={prets.length}>
               {prets.map((p) => (
                 <LignePret
                   key={p.id}
@@ -89,7 +90,7 @@ export async function DashboardMembre({ userId, aujourdhui }: { userId: string; 
                   aujourdhui={aujourdhui}
                 />
               ))}
-            </ul>
+            </ListeDefilante>
           </>
         )}
       </section>

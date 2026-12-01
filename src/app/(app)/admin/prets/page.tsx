@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EtatVide, LignePret } from "@/components/dashboard/ligne-pret";
 import { BoutonsGestion } from "@/components/prets/boutons-gestion";
-import { Button } from "@/components/ui/button";
+import { FormulaireFiltres } from "@/components/formulaire-filtres";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
@@ -68,7 +68,7 @@ async function GestionPrets({ searchParams }: { searchParams: PageProps<"/admin/
           : `${pluriel(enAttente, "demande")} en attente de réponse.`}
       </p>
 
-      <form method="get" className="flex flex-wrap items-center gap-3">
+      <FormulaireFiltres method="get" className="flex flex-wrap items-center gap-3">
         <label htmlFor="f-statut" className="sr-only">
           Statut
         </label>
@@ -80,15 +80,12 @@ async function GestionPrets({ searchParams }: { searchParams: PageProps<"/admin/
             </option>
           ))}
         </NativeSelect>
-        <Button type="submit" variant="outline">
-          Filtrer
-        </Button>
         {statut && (
           <Link href="/admin/prets" className="text-sm font-extrabold text-status-accepte hover:underline">
             Effacer le filtre
           </Link>
         )}
-      </form>
+      </FormulaireFiltres>
 
       {affiches.length === 0 ? (
         <EtatVide>{prets.length === 0 ? "Aucun prêt pour l'instant." : "Aucun prêt ne correspond à ce filtre."}</EtatVide>
